@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-dotenv
+pytest
+tree-sitter==0.23.2
+tree-sitter-python==0.23.6
+tree-sitter-java==0.23.5
