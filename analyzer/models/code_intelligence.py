@@ -57,6 +57,14 @@ class Parameter:
     default_value: Optional[str] = None
 
 
+class ResolutionStatus(str, Enum):
+    """Outcome of an attempt to resolve a call to a concrete entity."""
+
+    RESOLVED = "resolved"
+    UNRESOLVED = "unresolved"
+    AMBIGUOUS = "ambiguous"
+
+
 @dataclass
 class Call:
     """A function/method call site."""
@@ -68,6 +76,21 @@ class Call:
     """Name of the enclosing function/method, if known."""
 
     location: Optional[SourceLocation] = None
+
+    # ------------------------------------------------------------------
+    # Resolution fields — populated by analyzer.resolution.resolver
+    # ------------------------------------------------------------------
+
+    target_id: Optional[str] = None
+    """Stable entity ID of the resolved callee (matches CodeFunction.id or
+    CodeClass.id), or ``None`` when unresolved."""
+
+    target_name: Optional[str] = None
+    """Human-readable qualified name of the resolved callee,
+    e.g. ``"Dog.bark"`` or ``"utils.calculate"``."""
+
+    resolution_status: str = ResolutionStatus.UNRESOLVED
+    """One of ``"resolved"``, ``"unresolved"``, or ``"ambiguous"``."""
 
 
 @dataclass

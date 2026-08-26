@@ -6,8 +6,10 @@ from analyzer.models.code_intelligence import (
     CodeFunction,
     EntityType,
     Import,
+    Inheritance,
     Parameter,
     RepositoryFile,
+    ResolutionStatus,
     SourceLocation,
 )
 from analyzer.models.ingestion import FileMetadata, RepositoryManifest
@@ -20,8 +22,9 @@ __all__ = [
     "CodeFunction",
     "Parameter",
     "Import",
-    "Call",
     "Inheritance",
+    "Call",
     "EntityType",
+    "ResolutionStatus",
     "SourceLocation",
 ]
