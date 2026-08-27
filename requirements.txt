@@ -1,8 +1,11 @@
 fastapi
 uvicorn
 python-dotenv
+httpx
 pytest
 tree-sitter==0.23.2
 tree-sitter-python==0.23.6
 tree-sitter-java==0.23.5
 neo4j==5.28.1
+qdrant-client==1.9.2
+openai==1.59.9

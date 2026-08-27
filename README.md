@@ -374,3 +374,296 @@ print(json.dumps(ctx.to_dict(), indent=2))
 
 client.close()
 ```
+
+---
+
+## Step 7 — FastAPI Backend
+
+### Why the backend layer exists
+
+Steps 1–6 built a complete code-intelligence pipeline entirely in Python:
+ingestion → AST parsing → symbol resolution → Neo4j graph → graph retrieval.
+Step 7 wraps that pipeline in a production-ready **FastAPI** application so
+that any client — a React frontend, a CLI tool, a Jupyter notebook, or a CI
+pipeline — can query it over HTTP without importing analyzer internals.
+
+### Architecture
+
+```
+Repository (local path)
+    ↓  analyzer/ingestion
+File discovery & metadata
+    ↓  analyzer/extraction  (tree-sitter)
+AST / Code Intelligence Model
+    ↓  analyzer/resolution
+Symbol Index + Call Resolution
+    ↓  analyzer/graph  (Neo4j)
+Knowledge Graph Storage
+    ↓  analyzer/retrieval
+Graph Retrieval (GraphRetriever)
+    ↓  backend/  (FastAPI)
+REST API
+    ↓
+Future React Frontend  /  CLI  /  other consumers
+```
+
+### How to start the API
+
+```bash
+# 1. Copy and fill in environment variables
+cp .env.example .env
+# Edit .env: set NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD
+
+# 2. Start Neo4j
+docker compose up -d neo4j
+
+# 3. Start the API (development mode with auto-reload)
+uvicorn backend.main:app --reload
+```
+
+The server starts on **http://localhost:8000**.
+
+### Swagger / ReDoc
+
+| URL | Description |
+|---|---|
+| http://localhost:8000/docs | Swagger UI — interactive API explorer |
+| http://localhost:8000/redoc | ReDoc — clean reference documentation |
+| http://localhost:8000/openapi.json | Raw OpenAPI schema |
+
+### API endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | Liveness check — always 200 if the process is running |
+| GET | `/health/neo4j` | Neo4j connectivity check (200 ok / 503 unavailable) |
+| GET | `/repositories/{id}` | Fetch a repository node |
+| GET | `/repositories/{id}/files` | List all files in a repository |
+| GET | `/repositories/{id}/graph` | Repository graph summary |
+| GET | `/graph/entity/{id}` | Resolve any entity by its stable ID |
+| GET | `/graph/entity/{id}/context?depth=2` | Full CodeContext bundle |
+| GET | `/graph/entity/{id}/callers` | Direct callers (CALLS edges in) |
+| GET | `/graph/entity/{id}/callees` | Direct callees (CALLS edges out) |
+| GET | `/graph/entity/{id}/dependencies` | Transitive callees (≤ 5 hops) |
+| GET | `/graph/entity/{id}/dependents` | Transitive callers (≤ 5 hops) |
+| GET | `/graph/entity/{id}/related?depth=1` | All code reachable within N hops |
+| GET | `/search/entities?q=<query>` | Case-insensitive name search |
+| GET | `/search/name/{name}` | Exact name lookup |
+
+### Example API calls
+
+```bash
+# Health check
+curl http://localhost:8000/health
+
+# Neo4j connectivity
+curl http://localhost:8000/health/neo4j
+
+# Get a repository
+curl http://localhost:8000/repositories/<repo_id>
+
+# Find all entities named "calculate"
+curl "http://localhost:8000/search/name/calculate"
+
+# Substring search
+curl "http://localhost:8000/search/entities?q=calc"
+
+# Get full context for an entity (depth 2)
+curl "http://localhost:8000/graph/entity/<entity_id>/context?depth=2"
+
+# Who calls this function?
+curl http://localhost:8000/graph/entity/<entity_id>/callers
+
+# What does this function call?
+curl http://localhost:8000/graph/entity/<entity_id>/callees
+```
+
+### How the React frontend will consume it
+
+The future React frontend (Step 9) will call these endpoints via `fetch` or
+`axios`.  CORS is pre-configured to allow requests from the React dev server
+ports (`3000`, `5173`, `8080`).  The `CORS_ORIGINS` environment variable can
+be set to add additional origins without changing code.
+
+```javascript
+// Example React fetch
+const resp = await fetch(`/graph/entity/${entityId}/context?depth=2`);
+const ctx  = await resp.json();
+// ctx.entity, ctx.callers, ctx.callees, ctx.methods, ctx.parents …
+```
+
+### Running the backend tests
+
+```bash
+# Unit tests only (no Neo4j needed)
+python -m pytest tests/unit/test_backend/ -v
+
+# Integration tests (Neo4j must be running)
+python -m pytest tests/integration/test_api.py -v
+
+# Full suite
+python -m pytest tests/ -v
+```
+
+---
+
+---
+
+## Step 8 — Semantic Search: Chunking, Embeddings, Qdrant & Hybrid Retrieval
+
+### Why Step 8 exists
+
+Steps 1–7 gave LegacyLens a graph-based code-intelligence API. Step 8 adds
+**semantic search** — the ability to find relevant code using natural language
+(`"function that calculates tax"`) rather than exact names. It does this by
+combining two complementary retrieval strategies:
+
+| Strategy | Strengths |
+|---|---|
+| Graph (Step 6) | Exact structural context — callers, callees, inheritance |
+| Vector (Step 8) | Fuzzy semantic similarity — concept matching, synonym handling |
+
+### Architecture / data flow
+
+```
+Source files (RepositoryFile CIM objects)
+    ↓  analyzer/chunking/chunker.py
+CodeChunk records (one per function / method / class)
+    ↓  analyzer/embeddings/client.py   →  OpenAI-compatible API
+Dense float vectors  [1536-dim]
+    ↓  analyzer/vectorstore/qdrant_store.py
+Qdrant collection  (cosine similarity, vector index)
+
+Query: "function that calculates tax"
+    ↓  EmbeddingClient.embed(query)
+Query vector
+    ↓  QdrantStore.search(query_vector, limit=10)
+Top-k VectorSearchResult hits
+    ↓  GraphRetriever.get_code_context(entity_id)  (for each hit)
+HybridSearchResult  (score + graph context bundle)
+    ↓  GET /search/semantic?q=…
+JSON response to the React frontend
+```
+
+### Code chunking
+
+`CodeChunker` converts CIM objects into `CodeChunk` records at AST-entity
+granularity — each function, method, and class becomes one chunk. Chunk IDs
+are deterministic (`sha256("<entity_id>:chunk")[:16]`) so re-indexing is
+always idempotent.
+
+```python
+from analyzer.chunking import chunk_repository_files
+
+chunks = chunk_repository_files(
+    repository_files=repo_files,   # List[RepositoryFile]
+    repository_id="my_repo_id",
+)
+# Each chunk: chunk_id, entity_id, file_path, language, entity_type,
+#             entity_name, content, start_line, end_line, metadata
+```
+
+### Embeddings
+
+`EmbeddingClient` uses any OpenAI-compatible embedding API:
+
+```python
+from analyzer.embeddings import EmbeddingClient, EmbeddingConfig
+
+config = EmbeddingConfig.from_env()   # reads EMBEDDING_API_KEY etc.
+client = EmbeddingClient(config)
+
+vector = client.embed("function that calculates tax")       # single
+vectors = client.embed_batch(["text 1", "text 2", "text 3"]) # batch
+```
+
+### Qdrant vector store
+
+`QdrantStore` manages the collection and provides typed search results:
+
+```python
+from analyzer.vectorstore import QdrantStore, QdrantConfig
+
+store = QdrantStore(QdrantConfig.from_env())
+store.ensure_collection()           # idempotent
+
+store.upsert(chunk.chunk_id, vector, chunk.to_payload())
+
+results = store.search(query_vector, limit=10, repository_id="my_repo")
+for r in results:
+    print(r.entity_id, r.entity_name, r.score)
+```
+
+### HybridRetriever
+
+`HybridRetriever` orchestrates the full pipeline:
+
+```python
+from analyzer.retrieval import HybridRetriever
+
+hybrid = HybridRetriever(
+    graph_retriever=retriever,   # GraphRetriever
+    qdrant_store=store,          # QdrantStore
+    embedding_client=client,     # EmbeddingClient
+)
+
+results = hybrid.search("function that validates user input", limit=5)
+for r in results:
+    print(r.entity_name, r.score)
+    if r.context:
+        print("  callers:", [c.name for c in r.context.callers])
+```
+
+### Start Qdrant
+
+```bash
+docker compose up -d qdrant
+# Qdrant REST:  http://localhost:6333
+# Qdrant gRPC:  localhost:6334
+```
+
+### Required environment variables (Step 8)
+
+| Variable | Description | Default |
+|---|---|---|
+| `QDRANT_URL` | Qdrant REST URL | `http://localhost:6333` |
+| `QDRANT_API_KEY` | Qdrant Cloud API key | *(empty = local)* |
+| `QDRANT_COLLECTION` | Collection name | `legacylens_code` |
+| `EMBEDDING_API_KEY` | **Required.** API key for embedding service | — |
+| `EMBEDDING_BASE_URL` | Base URL of OpenAI-compatible API | `https://api.openai.com/v1` |
+| `EMBEDDING_MODEL` | Embedding model name | `text-embedding-3-small` |
+| `EMBEDDING_DIMENSION` | Vector dimension | `1536` |
+
+### New API endpoint
+
+```
+GET /search/semantic?q=<query>&limit=10&depth=1&repository_id=<id>
+```
+
+| Parameter | Type | Default | Constraints |
+|---|---|---|---|
+| `q` | string | required | min 1 char |
+| `limit` | int | 10 | 1–50 |
+| `depth` | int | 1 | 1–5 (graph context depth) |
+| `repository_id` | string | *(all repos)* | optional filter |
+
+Returns `503` when Qdrant or the embedding service is unavailable.
+
+**Example:**
+
+```bash
+curl "http://localhost:8000/search/semantic?q=function+that+calculates+tax&limit=5"
+```
+
+### Limitations
+
+- **No automatic indexing** — chunks must be upserted manually after
+  extraction. A `POST /repositories/{id}/index` pipeline endpoint is planned
+  for Step 9.
+- **Object-receiver ambiguity** — the extractor strips receiver objects, so
+  `obj.method()` and `method()` share the same callee name in the CIM. The
+  vector score handles semantic disambiguation partially.
+- **Embedding cost** — re-indexing large repositories requires many embedding
+  API calls. Batch upsert via `upsert_batch` is provided to minimise calls.
+- **No authentication** — the API is open. JWT/OAuth middleware should be
+  added before internet-facing deployment.

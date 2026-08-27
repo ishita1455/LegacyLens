@@ -1,0 +1,1 @@
+"""LegacyLens FastAPI backend package."""

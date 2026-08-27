@@ -10,6 +10,8 @@ GraphRetriever   — all query methods against the Neo4j graph
 GraphEntity      — lightweight result dataclass for a single node
 GraphRelationship — lightweight result dataclass for an edge
 CodeContext      — structured context bundle for an entity
+HybridRetriever  — combines graph context with Qdrant semantic search
+HybridSearchResult — one result from a hybrid search
 """
 
 from analyzer.retrieval.graph_retriever import (
@@ -18,10 +20,13 @@ from analyzer.retrieval.graph_retriever import (
     GraphRelationship,
     GraphRetriever,
 )
+from analyzer.retrieval.hybrid_retriever import HybridRetriever, HybridSearchResult
 
 __all__ = [
     "GraphRetriever",
     "GraphEntity",
     "GraphRelationship",
     "CodeContext",
+    "HybridRetriever",
+    "HybridSearchResult",
 ]
