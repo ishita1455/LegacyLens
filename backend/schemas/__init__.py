@@ -5,6 +5,7 @@ from backend.schemas.repository import FileResponse, FileListResponse, Repositor
 from backend.schemas.retrieval import SearchResultResponse, SearchResultListResponse
 from backend.schemas.semantic import SemanticSearchListResponse, SemanticSearchResultResponse
 from backend.schemas.common import HealthResponse, Neo4jHealthResponse
+from backend.schemas.indexing import IndexRequest, IndexResponse, IndexStatistics, IndexStatusResponse
 
 __all__ = [
     "HealthResponse",
@@ -20,4 +21,8 @@ __all__ = [
     "SearchResultListResponse",
     "SemanticSearchResultResponse",
     "SemanticSearchListResponse",
+    "IndexRequest",
+    "IndexResponse",
+    "IndexStatistics",
+    "IndexStatusResponse",
 ]

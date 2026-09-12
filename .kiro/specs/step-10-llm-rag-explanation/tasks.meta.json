@@ -1,0 +1,126 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create analyzer/llm/__init__.py and analyzer/llm/client.py with": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181721653
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181744605
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181795954
+      }
+    ],
+    "2. Create analyzer/llm/prompt_builder.py with PromptBuilder": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181722968
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181806985
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181866896
+      }
+    ],
+    "3. Create analyzer/rag/__init__.py and analyzer/rag/explanation_service.py": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723116
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181877001
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182030836
+      }
+    ],
+    "4. Create backend/schemas/explanation.py with ExplainRequest,": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723209
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181878565
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182031443
+      }
+    ],
+    "5. Create backend/routers/explain.py with POST /explain/{entity_id}": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723314
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182040220
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182169491
+      }
+    ],
+    "6. Update backend/config.py with OpenRouter settings and llm_configured": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723417
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182180021
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182500308
+      }
+    ],
+    "7. Create tests/unit/test_llm/__init__.py": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723546
+      },
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789182511425
+      }
+    ],
+    "8. Create tests/integration/test_explain_integration.py": [
+      {
+        "executionId": "87f3893e-96e2-4d81-8203-3a97fd680bed",
+        "chatSessionId": "sess_15dbbe90-9b3e-43ff-9fc9-36c0d2a7ba9c",
+        "timestamp": 1789181723652
+      }
+    ]
+  }
+}

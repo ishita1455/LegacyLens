@@ -18,7 +18,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import get_settings
-from backend.routers import graph, health, repositories, retrieval
+from backend.routers import explain, graph, health, repositories, retrieval
 
 # Load .env file on startup (if present).  This is a no-op when env vars
 # are already set (e.g. in Docker / CI), so it's always safe to call.
@@ -65,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(repositories.router)
     app.include_router(graph.router)
     app.include_router(retrieval.router)
+    app.include_router(explain.router)
 
     return app
 

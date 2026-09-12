@@ -24,11 +24,12 @@ class Settings:
     # Application
     # ------------------------------------------------------------------
     app_name: str = "LegacyLens API"
-    app_version: str = "0.8.0"
+    app_version: str = "0.10.0"
     app_description: str = (
         "LegacyLens — AI-powered legacy codebase understanding platform. "
         "Exposes repository ingestion, code-intelligence graph queries, "
-        "entity retrieval, and semantic hybrid search through a clean REST API."
+        "entity retrieval, semantic hybrid search, and LLM explanation and RAG pipeline "
+        "through a clean REST API."
     )
     environment: str
 
@@ -54,6 +55,15 @@ class Settings:
     embedding_base_url: str
     embedding_model: str
     embedding_dimension: int
+
+    # ------------------------------------------------------------------
+    # OpenRouter / LLM
+    # ------------------------------------------------------------------
+    openrouter_api_key: str
+    openrouter_base_url: str
+    openrouter_model: str
+    openrouter_max_tokens: int
+    openrouter_temperature: float
 
     # ------------------------------------------------------------------
     # CORS
@@ -83,6 +93,20 @@ class Settings:
             os.environ.get("EMBEDDING_DIMENSION", "1536")
         )
 
+        self.openrouter_api_key = os.environ.get("OPENROUTER_API_KEY", "")
+        self.openrouter_base_url = os.environ.get(
+            "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
+        )
+        self.openrouter_model = os.environ.get(
+            "OPENROUTER_MODEL", "openai/gpt-4o-mini"
+        )
+        self.openrouter_max_tokens = int(
+            os.environ.get("OPENROUTER_MAX_TOKENS", "1024")
+        )
+        self.openrouter_temperature = float(
+            os.environ.get("OPENROUTER_TEMPERATURE", "0.1")
+        )
+
         # Comma-separated list of allowed CORS origins.
         # Default: allow localhost React dev server ports.
         raw_origins = os.environ.get(
@@ -110,6 +134,11 @@ class Settings:
     def semantic_search_configured(self) -> bool:
         """Return True when both Qdrant and embeddings are configured."""
         return self.qdrant_configured and self.embedding_configured
+
+    @property
+    def llm_configured(self) -> bool:
+        """Return True when the OpenRouter API key is set."""
+        return bool(self.openrouter_api_key)
 
 
 @lru_cache(maxsize=1)

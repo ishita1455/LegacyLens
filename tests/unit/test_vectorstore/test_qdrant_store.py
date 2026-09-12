@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 import uuid
 from pathlib import Path
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -102,10 +102,9 @@ class TestEnsureCollection:
         store, mc = _make_store("my_col")
         mc.get_collections.return_value.collections = []
 
-        with patch("qdrant_client.QdrantClient", return_value=mc):
-            with patch("analyzer.vectorstore.qdrant_store.VectorParams") as VP:
-                with patch("analyzer.vectorstore.qdrant_store.Distance") as D:
-                    store.ensure_collection()
+        # _client is already injected; ensure_collection uses real VectorParams/Distance
+        # from the installed qdrant-client package — no module-level patch needed.
+        store.ensure_collection()
 
         mc.create_collection.assert_called_once()
         call_kwargs = mc.create_collection.call_args[1]
@@ -168,28 +167,23 @@ class TestUpsertBatch:
 
     def test_batch_calls_upsert_once(self):
         store, mc = _make_store()
-        with patch("analyzer.vectorstore.qdrant_store.PointStruct", side_effect=lambda **kw: kw):
-            store.upsert_batch(
-                ["c1", "c2"],
-                [[0.1, 0.2], [0.3, 0.4]],
-                [{"entity_id": "e1"}, {"entity_id": "e2"}],
-            )
+        # Use real PointStruct objects (qdrant-client is installed).
+        # Access .payload attribute on the real PointStruct.
+        store.upsert_batch(
+            ["c1", "c2"],
+            [[0.1, 0.2, 0.3], [0.3, 0.2, 0.1]],
+            [{"entity_id": "e1"}, {"entity_id": "e2"}],
+        )
         mc.upsert.assert_called_once()
         points = mc.upsert.call_args[1]["points"]
         assert len(points) == 2
 
     def test_batch_chunk_ids_in_payloads(self):
         store, mc = _make_store()
-        captured = []
-
-        def _cap(**kw):
-            captured.extend(kw["points"])
-
-        mc.upsert.side_effect = _cap
-        with patch("analyzer.vectorstore.qdrant_store.PointStruct", side_effect=lambda **kw: kw):
-            store.upsert_batch(["cA", "cB"], [[0.1], [0.2]], [{}, {}])
-
-        ids = {p["payload"]["chunk_id"] for p in captured}
+        # Capture upsert call and inspect real PointStruct payloads.
+        store.upsert_batch(["cA", "cB"], [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]], [{}, {}])
+        points = mc.upsert.call_args[1]["points"]
+        ids = {p.payload["chunk_id"] for p in points}
         assert ids == {"cA", "cB"}
 
 
@@ -249,12 +243,10 @@ class TestSearch:
     def test_search_with_repository_filter(self):
         store, mc = _make_store()
         mc.search.return_value = []
-        with patch("analyzer.vectorstore.qdrant_store.Filter") as MockFilter:
-            with patch("analyzer.vectorstore.qdrant_store.FieldCondition"):
-                with patch("analyzer.vectorstore.qdrant_store.MatchValue"):
-                    store.search([0.1], repository_id="repo1")
-        # Filter should have been created
-        MockFilter.assert_called_once()
+        # No patching needed — real Filter/FieldCondition/MatchValue from qdrant-client.
+        store.search([0.1], repository_id="repo1")
+        call_kwargs = mc.search.call_args[1]
+        assert call_kwargs.get("query_filter") is not None
 
     def test_search_no_filter_when_no_repo_id(self):
         store, mc = _make_store()
@@ -277,18 +269,13 @@ class TestSearch:
 class TestDeleteByRepository:
     def test_delete_calls_client_delete(self):
         store, mc = _make_store()
-        with patch("analyzer.vectorstore.qdrant_store.Filter"):
-            with patch("analyzer.vectorstore.qdrant_store.FieldCondition"):
-                with patch("analyzer.vectorstore.qdrant_store.MatchValue"):
-                    store.delete_by_repository("repo1")
+        # Real Filter/FieldCondition/MatchValue from qdrant-client — no patches needed.
+        store.delete_by_repository("repo1")
         mc.delete.assert_called_once()
 
     def test_delete_passes_collection_name(self):
         store, mc = _make_store("col_x")
-        with patch("analyzer.vectorstore.qdrant_store.Filter"):
-            with patch("analyzer.vectorstore.qdrant_store.FieldCondition"):
-                with patch("analyzer.vectorstore.qdrant_store.MatchValue"):
-                    store.delete_by_repository("repo1")
+        store.delete_by_repository("repo1")
         assert mc.delete.call_args[1]["collection_name"] == "col_x"
 
 

@@ -17,6 +17,9 @@ from analyzer.retrieval.graph_retriever import GraphRetriever
 from analyzer.retrieval.hybrid_retriever import HybridRetriever
 from analyzer.vectorstore.qdrant_store import QdrantConfig, QdrantStore
 from backend.config import Settings, get_settings
+from analyzer.llm.client import LLMClient, LLMConfig, LLMConfigError
+from analyzer.llm.prompt_builder import PromptBuilder
+from analyzer.rag.explanation_service import ExplanationService
 
 
 def get_neo4j_client(
@@ -114,4 +117,71 @@ def get_hybrid_retriever(
         graph_retriever=graph_retriever,
         qdrant_store=qdrant_store,
         embedding_client=embedding_client,
+    )
+
+
+from analyzer.pipeline.indexing_pipeline import IndexingPipeline
+
+
+def get_indexing_pipeline(
+    qdrant_store: QdrantStore = Depends(get_qdrant_store),
+    embedding_client: EmbeddingClient = Depends(get_embedding_client),
+) -> IndexingPipeline:
+    """Return an IndexingPipeline using the current Qdrant and embedding config."""
+    return IndexingPipeline(
+        qdrant_store=qdrant_store,
+        embedding_client=embedding_client,
+    )
+
+
+def get_llm_client(
+    settings: Settings = Depends(get_settings),
+) -> LLMClient:
+    """Return an LLMClient using the current OpenRouter configuration.
+
+    Raises 503 if the OpenRouter API key is not configured.
+    """
+    if not settings.llm_configured:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "LLM service is not configured. "
+                "Set OPENROUTER_API_KEY."
+            ),
+        )
+    config = LLMConfig(
+        api_key=settings.openrouter_api_key,
+        base_url=settings.openrouter_base_url,
+        model=settings.openrouter_model,
+        max_tokens=settings.openrouter_max_tokens,
+        temperature=settings.openrouter_temperature,
+    )
+    return LLMClient(config)
+
+
+def get_prompt_builder() -> PromptBuilder:
+    """Return a PromptBuilder instance (stateless, no external deps)."""
+    return PromptBuilder()
+
+
+def get_explanation_service(
+    graph_retriever: GraphRetriever = Depends(get_graph_retriever),
+    hybrid_retriever: HybridRetriever = Depends(get_hybrid_retriever),
+    llm_client: LLMClient = Depends(get_llm_client),
+    prompt_builder: PromptBuilder = Depends(get_prompt_builder),
+) -> ExplanationService:
+    """Return an ExplanationService with all dependencies wired.
+
+    Dependency chain:
+        get_neo4j_client -> get_graph_retriever
+        get_qdrant_store + get_embedding_client -> get_hybrid_retriever
+        get_llm_client
+        get_prompt_builder
+        -> ExplanationService
+    """
+    return ExplanationService(
+        graph_retriever=graph_retriever,
+        hybrid_retriever=hybrid_retriever,
+        llm_client=llm_client,
+        prompt_builder=prompt_builder,
     )

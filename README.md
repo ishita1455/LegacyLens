@@ -667,3 +667,118 @@ curl "http://localhost:8000/search/semantic?q=function+that+calculates+tax&limit
   API calls. Batch upsert via `upsert_batch` is provided to minimise calls.
 - **No authentication** â€” the API is open. JWT/OAuth middleware should be
   added before internet-facing deployment.
+
+---
+
+## Step 9 — Indexing Pipeline & Repository-Level API
+
+### Purpose
+
+Step 8 built the chunking, embedding, and Qdrant infrastructure but had no
+API surface. Step 9 closes that gap: a single `POST /repositories/{id}/index`
+call orchestrates the full scan ? chunk ? embed ? upsert workflow for an
+entire repository. The result is immediately queryable via
+`GET /search/semantic`.
+
+### Architecture
+
+```
+POST /repositories/{id}/index
+  body: { "repository_path": "/path/to/repo" }
+         ?
+  1. GraphRetriever.get_repository(id)     ? verify in Neo4j
+         ?
+  2. scan_repository(repository_path)      ? RepositoryManifest
+         ?
+  3. parse + extract CIM (python/java)     ? List[RepositoryFile]
+         ?
+  4. IndexingPipeline.run(id, repo_files)
+       a. QdrantStore.ensure_collection()
+       b. QdrantStore.delete_by_repository(id)   ? idempotency
+       c. CodeChunker.chunk_files()              ? List[CodeChunk]
+       d. EmbeddingClient.embed_batch()          ? vectors (batched)
+       e. QdrantStore.upsert_batch()             ? Qdrant
+       f. Return IndexingStats
+         ?
+  5. _STATUS_STORE[id] = (stats, timestamp)
+         ?
+  6. 200 IndexResponse
+```
+
+### New files
+
+| File | Purpose |
+|------|---------|
+| `analyzer/pipeline/__init__.py` | Package export |
+| `analyzer/pipeline/indexing_pipeline.py` | `IndexingPipeline`, `IndexingStats` |
+| `backend/schemas/indexing.py` | `IndexStatistics`, `IndexRequest`, `IndexResponse`, `IndexStatusResponse` |
+
+### New API endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/repositories/{id}/index` | Scan, chunk, embed and index a repository |
+| `GET` | `/repositories/{id}/index/status` | Return the last indexing result |
+
+### Example requests
+
+```bash
+# Trigger indexing
+curl -X POST http://localhost:8000/repositories/<repo_id>/index \
+  -H "Content-Type: application/json" \
+  -d '{"repository_path": "/absolute/path/to/repo"}'
+
+# Check indexing status
+curl http://localhost:8000/repositories/<repo_id>/index/status
+```
+
+### Example response (POST /index)
+
+```json
+{
+  "message": "Indexing complete.",
+  "statistics": {
+    "repository_id": "abc123...",
+    "files_processed": 12,
+    "chunks_created": 87,
+    "chunks_indexed": 87,
+    "embedding_batches": 1,
+    "status": "completed",
+    "errors": []
+  }
+}
+```
+
+### Idempotent indexing
+
+Running `POST /repositories/{id}/index` twice is safe.
+`delete_by_repository` is always called before upsert, so no duplicate
+vectors accumulate in Qdrant.
+
+### Configuration
+
+No new environment variables are required for Step 9.
+All configuration (Qdrant URL, embedding API key, etc.) uses the Step 8
+variables already documented in `.env.example`.
+
+### Testing
+
+```bash
+# Unit tests only (always green — no external services needed)
+python -m pytest tests/unit/test_pipeline/ tests/unit/test_backend/test_indexing_api.py -v
+
+# Integration tests (auto-skip without Qdrant)
+python -m pytest tests/integration/test_indexing_pipeline_integration.py -v
+```
+
+### Known limitations
+
+- **In-memory status store** — `_STATUS_STORE` is a module-level dict, so
+  indexing status is lost on process restart and is not safe for multi-worker
+  deployments. A persistent store (database table or cache) would be needed
+  for production.
+- **Synchronous execution** — indexing runs in the request lifecycle. Large
+  repositories may cause long-running HTTP requests. An async task queue
+  (ARQ, Celery) would improve this in a production deployment.
+- **File reading** — the endpoint reads source files from disk at the given
+  `repository_path`. The path must be accessible from the server process.
