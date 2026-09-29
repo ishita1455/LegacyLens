@@ -1,0 +1,54 @@
+[project]
+name = "legacylens"
+version = "0.10.0"
+description = "AI-powered platform for understanding legacy software repositories"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.27.0",
+    "pytest>=8.3.0",
+    "tree-sitter==0.23.2",
+    "tree-sitter-python==0.23.6",
+    "tree-sitter-java==0.23.5",
+    "neo4j==5.28.1",
+    "qdrant-client==1.9.2",
+    "openai>=1.59.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "black>=24.0.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+markers = [
+    "unit: Unit tests (no external dependencies)",
+    "integration: Integration tests (require Neo4j, Qdrant, etc.)",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "DTZ", "T10", "ISC", "ICN", "PL"]
+ignore = ["PLR0913", "PLR2004", "PLW0603"]

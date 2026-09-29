@@ -22,14 +22,14 @@ from analyzer.llm.prompt_builder import PromptBuilder
 from analyzer.rag.explanation_service import ExplanationService
 
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 def get_neo4j_client(
     settings: Settings = Depends(get_settings),
 ) -> Generator[Neo4jClient, None, None]:
-    """Yield a connected Neo4jClient, closing it when the request finishes.
-
-    Raises 503 if Neo4j credentials are not configured or the connection
-    cannot be established.  Stack traces are never forwarded to the caller.
-    """
     if not settings.neo4j_configured:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -45,9 +45,10 @@ def get_neo4j_client(
         client.connect()
         yield client
     except Exception as exc:
+        logger.exception("Neo4j connection failed: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not connect to Neo4j.",
+            detail=f"Could not connect to Neo4j: {exc}",
         ) from exc
     finally:
         client.close()

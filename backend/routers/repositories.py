@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from analyzer.ingestion.scanner import RepositoryScanError, scan_repository
@@ -26,7 +28,9 @@ from backend.schemas.indexing import (
     IndexStatistics,
     IndexStatusResponse,
 )
+from backend.utils.path_utils import translate_to_container_path
 from backend.schemas.repository import (
+    CreateRepositoryRequest,
     FileListResponse,
     RepositoryGraphSummary,
     RepositoryResponse,
@@ -37,6 +41,67 @@ router = APIRouter(prefix="/repositories", tags=["Repositories"])
 # In-memory status store: repository_id -> (IndexingStats, timestamp_str)
 # LIMITATION: Lost on process restart; not safe for multi-worker deployments.
 _STATUS_STORE: dict = {}
+
+
+# ---------------------------------------------------------------------------
+# Repository management
+# ---------------------------------------------------------------------------
+
+
+@router.get(
+    "/",
+    response_model=List[RepositoryResponse],
+    summary="List all repositories",
+    description="Return all repositories in the knowledge graph.",
+)
+def list_repositories(
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+) -> List[RepositoryResponse]:
+    """List all repositories."""
+    repos = retriever.list_repositories()
+    return [RepositoryResponse.from_graph_entity(r) for r in repos]
+
+
+@router.post(
+    "/",
+    response_model=RepositoryResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create repository",
+    description="Create a new repository node in the knowledge graph.",
+)
+def create_repository(
+    body: CreateRepositoryRequest,
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+) -> RepositoryResponse:
+    # Check if repository already exists
+    existing = retriever.get_repository(body.repository_id)
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Repository '{body.repository_id}' already exists.",
+        )
+
+    # Create repository node using the private client
+    client = retriever._client
+    query = """
+    MERGE (r:Repository {id: $repository_id})
+    SET r.name = $name,
+        r.description = $description
+    RETURN r
+    """
+    try:
+        client.execute_query(query, {
+            "repository_id": body.repository_id,
+            "name": body.name or body.repository_id,
+            "description": body.description or "",
+        })
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to create repository: {exc}",
+        )
+
+    return RepositoryResponse(id=body.repository_id, name=body.name or body.repository_id)
 
 
 # ---------------------------------------------------------------------------
@@ -134,17 +199,33 @@ def index_repository(
     retriever: GraphRetriever = Depends(get_graph_retriever),
     pipeline: IndexingPipeline = Depends(get_indexing_pipeline),
 ) -> IndexResponse:
-    # 404 if repo not in Neo4j graph
+    # Create repository if it doesn't exist
     repo = retriever.get_repository(repository_id)
     if repo is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Repository '{repository_id}' not found.",
-        )
+        # Create repository node
+        client = retriever._client
+        create_query = """
+        MERGE (r:Repository {id: $repository_id})
+        SET r.name = $name
+        RETURN r
+        """
+        try:
+            client.execute_query(create_query, {
+                "repository_id": repository_id,
+                "name": repository_id,
+            })
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to create repository: {exc}",
+            ) from exc
 
+    # Translate Windows path to container path automatically
+    container_path = translate_to_container_path(body.repository_path)
+    
     # Scan repository files
     try:
-        manifest = scan_repository(body.repository_path)
+        manifest = scan_repository(container_path)
     except RepositoryScanError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -190,6 +271,163 @@ def index_repository(
         message=message,
         statistics=IndexStatistics.from_indexing_stats(stats),
     )
+
+
+@router.delete(
+    "/{repository_id}",
+    summary="Delete repository",
+    description="Delete a repository and all its associated data (Neo4j graph + Qdrant vectors).",
+)
+def delete_repository(
+    repository_id: str,
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+    pipeline: IndexingPipeline = Depends(get_indexing_pipeline),
+) -> dict:
+    """Delete repository and all its data."""
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # Check if repository exists
+    repo = retriever.get_repository(repository_id)
+    if repo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Repository '{repository_id}' not found.",
+        )
+    
+    try:
+        # Delete from Neo4j - remove all nodes and relationships
+        client = retriever._client
+        delete_query = """
+        MATCH (r:Repository {id: $repository_id})
+        OPTIONAL MATCH (r)-[:CONTAINS]->(f:File)
+        OPTIONAL MATCH (f)-[:DEFINES]->(e)
+        DETACH DELETE r, f, e
+        """
+        client.execute_query(delete_query, {"repository_id": repository_id})
+        logger.info(f"Deleted Neo4j data for repository: {repository_id}")
+        
+        # Delete from Qdrant - remove all vectors
+        try:
+            from qdrant_client.models import Filter, FieldCondition, MatchValue
+            qdrant = pipeline._qdrant_store
+            if hasattr(qdrant, '_client') and hasattr(qdrant, '_collection_name'):
+                qdrant._client.delete(
+                    collection_name=qdrant._collection_name,
+                    points_filter=Filter(
+                        must=[
+                            FieldCondition(
+                                key="repository_id",
+                                match=MatchValue(value=repository_id)
+                            )
+                        ]
+                    )
+                )
+                logger.info(f"Deleted Qdrant vectors for repository: {repository_id}")
+        except Exception as e:
+            logger.warning(f"Failed to delete Qdrant data: {e}")
+        
+        # Remove from status store
+        if repository_id in _STATUS_STORE:
+            del _STATUS_STORE[repository_id]
+        
+        return {
+            "message": f"Repository '{repository_id}' deleted successfully",
+            "repository_id": repository_id,
+        }
+    except Exception as exc:
+        logger.error(f"Error during deletion: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete repository: {exc}",
+        ) from exc
+
+
+@router.post(
+    "/{repository_id}/reindex",
+    response_model=IndexResponse,
+    summary="Re-index repository",
+    description=(
+        "Clear all existing data (Neo4j graph + Qdrant vectors) and re-index "
+        "the repository from scratch. Useful for debugging or after repository updates."
+    ),
+)
+def reindex_repository(
+    repository_id: str,
+    body: IndexRequest,
+    pipeline: IndexingPipeline = Depends(get_indexing_pipeline),
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+) -> IndexResponse:
+    """Clear existing data and re-index repository."""
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # Check if repository exists, if not create it
+    repo = retriever.get_repository(repository_id)
+    if repo is None:
+        logger.info(f"Repository '{repository_id}' not found, creating it...")
+        # Create repository node
+        client = retriever._client
+        create_query = """
+        MERGE (r:Repository {id: $repository_id})
+        SET r.name = $name
+        RETURN r
+        """
+        try:
+            client.execute_query(create_query, {
+                "repository_id": repository_id,
+                "name": repository_id,
+            })
+            logger.info(f"Created repository: {repository_id}")
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to create repository: {exc}",
+            ) from exc
+    
+    # Delete all existing data for this repository
+    try:
+        # Delete from Neo4j - remove all nodes and relationships for this repository
+        client = retriever._client
+        delete_query = """
+        MATCH (r:Repository {id: $repository_id})
+        OPTIONAL MATCH (r)-[:CONTAINS]->(f:File)
+        OPTIONAL MATCH (f)-[:DEFINES]->(e)
+        DETACH DELETE f, e
+        """
+        client.execute_query(delete_query, {"repository_id": repository_id})
+        logger.info(f"Deleted Neo4j data for repository: {repository_id}")
+        
+        # Delete from Qdrant - remove all vectors for this repository
+        try:
+            from qdrant_client.models import Filter, FieldCondition, MatchValue
+            qdrant = pipeline._qdrant_store
+            if hasattr(qdrant, '_client') and hasattr(qdrant, '_collection_name'):
+                # Delete all points with this repository_id
+                qdrant._client.delete(
+                    collection_name=qdrant._collection_name,
+                    points_filter=Filter(
+                        must=[
+                            FieldCondition(
+                                key="repository_id",
+                                match=MatchValue(value=repository_id)
+                            )
+                        ]
+                    )
+                )
+                logger.info(f"Deleted Qdrant vectors for repository: {repository_id}")
+        except Exception as e:
+            logger.warning(f"Failed to delete Qdrant data: {e}")
+            # Continue anyway - Neo4j cleanup is more critical
+    except Exception as exc:
+        logger.error(f"Error during cleanup: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to clear existing data: {exc}",
+        ) from exc
+    
+    # Now proceed with normal indexing
+    return index_repository(repository_id, body, retriever, pipeline)
 
 
 @router.get(

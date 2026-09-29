@@ -7,6 +7,14 @@ from typing import Any, List, Optional
 from pydantic import BaseModel, Field
 
 
+class CreateRepositoryRequest(BaseModel):
+    """Request body for creating a new repository."""
+
+    repository_id: str = Field(..., description="Unique identifier for the repository")
+    name: Optional[str] = Field(None, description="Human-readable repository name")
+    description: Optional[str] = Field(None, description="Repository description")
+
+
 class RepositoryResponse(BaseModel):
     """A repository node."""
 

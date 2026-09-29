@@ -54,6 +54,20 @@ def _resolve_entity(entity_id: str, retriever: GraphRetriever) -> EntityResponse
 
 
 @router.get(
+    "/entities",
+    response_model=EntityListResponse,
+    summary="List all entities",
+    description="List all entities in the graph, optionally filtered by repository.",
+)
+def list_entities(
+    repository_id: str | None = Query(None, description="Filter by repository ID"),
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+) -> EntityListResponse:
+    entities = retriever.list_all_entities(repository_id=repository_id)
+    return EntityListResponse.from_graph_entities(entities)
+
+
+@router.get(
     "/entity/{entity_id}",
     response_model=EntityResponse,
     summary="Get entity by ID",

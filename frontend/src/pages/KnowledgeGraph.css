@@ -1,0 +1,80 @@
+.knowledge-graph-page {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 0;
+  height: calc(100vh - 120px);
+}
+
+.graph-container {
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  position: relative;
+}
+
+.graph-container svg {
+  display: block;
+}
+
+.graph-info-panel {
+  background: var(--bg-secondary);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.graph-info-panel h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.node-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.node-detail-item {
+  padding: 0.75rem;
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+  color: var(--text-primary);
+}
+
+.detail-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-right: 0.5rem;
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.relationships-section {
+  margin-top: 1rem;
+}
+
+.relationships-section h4 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.relationship-item {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.no-selection {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.6;
+}

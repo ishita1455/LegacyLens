@@ -224,6 +224,68 @@ class GraphRetriever:
     # Single-entity retrieval
     # ------------------------------------------------------------------
 
+    def list_repositories(self) -> List[GraphEntity]:
+        """Return all Repository nodes in the graph.
+
+        Returns
+        -------
+        List[GraphEntity]
+            All repositories.
+        """
+        query = """
+        MATCH (r:Repository)
+        RETURN r.id AS id, r.name AS name
+        ORDER BY r.name
+        """
+        rows = self._client.execute_query(query, {})
+        return [
+            GraphEntity(
+                id=row["id"],
+                label=LABEL_REPOSITORY,
+                properties={"name": row.get("name")}
+            ) 
+            for row in rows
+        ]
+
+    def list_all_entities(self, repository_id: Optional[str] = None) -> List[GraphEntity]:
+        """Return all entities (Function, Method, Class) in the graph.
+
+        Parameters
+        ----------
+        repository_id : Optional[str]
+            If provided, filter entities by repository.
+
+        Returns
+        -------
+        List[GraphEntity]
+            All entities matching the filter.
+        """
+        if repository_id:
+            query = f"""
+            MATCH (r:{LABEL_REPOSITORY} {{id: $repo_id}})-[:{REL_CONTAINS}]->(f:{LABEL_FILE})-[:{REL_DEFINES}]->(e)
+            WHERE e:{LABEL_FUNCTION} OR e:{LABEL_METHOD} OR e:{LABEL_CLASS}
+            RETURN e.id AS id, labels(e)[0] AS label,
+                   e.name AS name, e.file_path AS file_path,
+                   e.start_line AS start_line, e.end_line AS end_line,
+                   e.return_type AS return_type, e.parent_class AS parent_class
+            ORDER BY e.file_path, e.start_line
+            """
+            params = {"repo_id": repository_id}
+        else:
+            query = f"""
+            MATCH (e)
+            WHERE e:{LABEL_FUNCTION} OR e:{LABEL_METHOD} OR e:{LABEL_CLASS}
+            RETURN e.id AS id, labels(e)[0] AS label,
+                   e.name AS name, e.file_path AS file_path,
+                   e.start_line AS start_line, e.end_line AS end_line,
+                   e.return_type AS return_type, e.parent_class AS parent_class
+            ORDER BY e.file_path, e.start_line
+            """
+            params = {}
+
+        rows = self._client.execute_query(query, params)
+        return [self._row_to_entity(r, r["label"]) for r in rows]
+
     def get_repository(self, repository_id: str) -> Optional[GraphEntity]:
         """Return the Repository node with *repository_id*, or ``None``."""
         rows = self._client.execute_read(

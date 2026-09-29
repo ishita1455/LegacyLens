@@ -84,3 +84,96 @@ def explain_entity(
         )
 
     return ExplanationResponse.from_explanation_result(result)
+
+
+@router.post(
+    "/explain/{entity_id}/business-rules",
+    response_model=ExplanationResponse,
+    summary="Extract business rules from code entity",
+    description=(
+        "Analyze a code entity and extract all business rules, validation logic, "
+        "decision criteria, and domain constraints. Focuses on WHAT the code enforces."
+    ),
+)
+def extract_business_rules(
+    entity_id: str,
+    body: ExplainRequest = ExplainRequest(),
+    service: ExplanationService = Depends(get_explanation_service),
+) -> ExplanationResponse:
+    """Extract business rules and domain logic from a code entity."""
+    try:
+        result = service.extract_business_rules(
+            entity_id=entity_id,
+            repository_id=body.repository_id,
+            depth=body.depth,
+            limit=body.limit,
+        )
+    except EntityNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except LLMConfigError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM service is not configured.",
+        )
+    except LLMError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM service error.",
+        ) from exc
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred.",
+        )
+
+    return ExplanationResponse.from_explanation_result(result)
+
+
+@router.post(
+    "/explain/{entity_id}/change-impact",
+    response_model=ExplanationResponse,
+    summary="Analyze change impact for code entity",
+    description=(
+        "Analyze what would be affected if this entity were modified. "
+        "Returns direct and indirect dependents, potential breaking changes, "
+        "and areas requiring testing."
+    ),
+)
+def analyze_change_impact(
+    entity_id: str,
+    body: ExplainRequest = ExplainRequest(),
+    service: ExplanationService = Depends(get_explanation_service),
+) -> ExplanationResponse:
+    """Analyze the impact of changing a code entity."""
+    try:
+        result = service.analyze_change_impact(
+            entity_id=entity_id,
+            repository_id=body.repository_id,
+            depth=body.depth,
+            limit=body.limit,
+        )
+    except EntityNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except LLMConfigError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM service is not configured.",
+        )
+    except LLMError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM service error.",
+        ) from exc
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred.",
+        )
+
+    return ExplanationResponse.from_explanation_result(result)

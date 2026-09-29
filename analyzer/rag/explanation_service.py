@@ -195,3 +195,81 @@ class ExplanationService:
             model=self._llm._config.model,
             grounded=grounded,
         )
+
+    def extract_business_rules(
+        self,
+        entity_id: str,
+        repository_id: Optional[str] = None,
+        depth: int = 2,
+        limit: int = 10,
+    ) -> ExplanationResult:
+        """Extract business rules and logic from a code entity.
+
+        Parameters
+        ----------
+        entity_id:
+            Stable entity ID from the Neo4j graph.
+        repository_id:
+            Optional repository filter for semantic search.
+        depth:
+            Graph traversal depth (1-5).
+        limit:
+            Number of semantic search results (1-20).
+
+        Returns
+        -------
+        ExplanationResult
+            Business rules and logic patterns extracted from the code.
+        """
+        query = (
+            "Extract and list all business rules, validation logic, "
+            "decision criteria, and domain-specific constraints implemented "
+            "in this code. Focus on WHAT the code enforces, not HOW it works."
+        )
+        return self.explain(
+            entity_id=entity_id,
+            query=query,
+            repository_id=repository_id,
+            depth=depth,
+            limit=limit,
+        )
+
+    def analyze_change_impact(
+        self,
+        entity_id: str,
+        repository_id: Optional[str] = None,
+        depth: int = 3,
+        limit: int = 15,
+    ) -> ExplanationResult:
+        """Analyze potential impact of changing a code entity.
+
+        Parameters
+        ----------
+        entity_id:
+            Stable entity ID from the Neo4j graph.
+        repository_id:
+            Optional repository filter for semantic search.
+        depth:
+            Graph traversal depth (1-5). Default 3 for broader impact.
+        limit:
+            Number of semantic search results (1-20).
+
+        Returns
+        -------
+        ExplanationResult
+            Analysis of what would be affected by changing this entity.
+        """
+        query = (
+            "Analyze the change impact: if this code entity were modified, "
+            "what other parts of the system would be affected? List all "
+            "direct and indirect dependents, potential breaking changes, "
+            "and areas that would need testing. Be specific about file paths "
+            "and entity names."
+        )
+        return self.explain(
+            entity_id=entity_id,
+            query=query,
+            repository_id=repository_id,
+            depth=depth,
+            limit=limit,
+        )

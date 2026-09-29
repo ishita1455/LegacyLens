@@ -10,6 +10,10 @@ from pathlib import Path
 EXTENSION_MAP: dict[str, str] = {
     "py": "python",
     "java": "java",
+    "js": "javascript",
+    "jsx": "javascript",
+    "ts": "typescript",
+    "tsx": "typescript",
 }
 
 
@@ -24,7 +28,7 @@ def detect_language(path: Path) -> str:
     Returns
     -------
     str
-        ``"python"``, ``"java"``, or ``"other"``.
+        ``"python"``, ``"java"``, ``"javascript"``, ``"typescript"``, or ``"other"``.
     """
     ext = path.suffix.lstrip(".").lower()
     return EXTENSION_MAP.get(ext, "other")
