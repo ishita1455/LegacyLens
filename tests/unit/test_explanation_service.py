@@ -43,6 +43,7 @@ def mock_hybrid_retriever():
         entity_type="Function",
         file_path="test.py",
         score=0.95,
+        language="python",
         vector_payload={"content": "def test_function(): pass"},
     )
     retriever.search.return_value = [result]

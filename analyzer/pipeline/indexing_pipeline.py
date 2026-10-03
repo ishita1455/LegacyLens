@@ -28,10 +28,14 @@ logger = logging.getLogger(__name__)
 @dataclass
 class IndexingStats:
     repository_id: str
+    files_discovered: int = 0
     files_processed: int = 0
+    files_failed: int = 0
     chunks_created: int = 0
     chunks_indexed: int = 0
     embedding_batches: int = 0
+    graph_nodes_created: int = 0
+    graph_relationships_created: int = 0
     status: str = "completed"  # "completed" | "partial" | "failed"
     errors: List[str] = field(default_factory=list)
 
@@ -88,6 +92,7 @@ class IndexingPipeline:
         # Step 1: ensure the Qdrant collection exists
         try:
             self._qdrant.ensure_collection()
+            logger.info("qdrant_collection: collection ensured for repository %s", repository_id)
         except Exception as exc:
             stats.status = "failed"
             stats.errors.append(f"Failed to ensure Qdrant collection: {exc}")
@@ -96,6 +101,7 @@ class IndexingPipeline:
         # Step 2: delete stale vectors (idempotency — delete before upsert)
         try:
             self._qdrant.delete_by_repository(repository_id)
+            logger.info("qdrant_delete: deleted existing vectors for repository %s", repository_id)
         except Exception as exc:
             stats.status = "failed"
             stats.errors.append(f"Failed to delete existing vectors: {exc}")
@@ -105,6 +111,7 @@ class IndexingPipeline:
         chunker = self._chunker or CodeChunker(repository_id=repository_id)
         chunks = chunker.chunk_files(repo_files)
         stats.chunks_created = len(chunks)
+        logger.info("chunking: produced %d chunks from %d files", len(chunks), len(repo_files))
 
         if not chunks:
             # No chunks to index — still a successful run
@@ -124,6 +131,11 @@ class IndexingPipeline:
             try:
                 vectors = self._embedder.embed_batch(contents)
                 stats.embedding_batches += 1
+                logger.info(
+                    "embedding: completed batch %d with %d items",
+                    stats.embedding_batches,
+                    len(batch),
+                )
             except EmbeddingError as exc:
                 stats.errors.append(
                     f"Embedding batch {stats.embedding_batches + 1} failed: {exc}"
@@ -142,6 +154,10 @@ class IndexingPipeline:
             try:
                 self._qdrant.upsert_batch(chunk_ids, vectors, payloads)
                 stats.chunks_indexed += len(batch)
+                logger.info(
+                    "qdrant_upsert: upserted batch; running total chunks_indexed=%d",
+                    stats.chunks_indexed,
+                )
             except Exception as exc:
                 stats.errors.append(
                     f"Qdrant upsert batch {stats.embedding_batches} failed: {exc}"

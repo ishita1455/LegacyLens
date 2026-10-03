@@ -10,12 +10,16 @@ GET  /repositories/{repository_id}/index/status — last indexing result
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
-
 from typing import List
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from analyzer.graph.builder import build_repository_graph
+from analyzer.graph.schema import GraphSchema
 from analyzer.ingestion.scanner import RepositoryScanError, scan_repository
 from analyzer.parsers import parse_java, parse_python
 from analyzer.extraction import extract_java, extract_python
@@ -28,7 +32,7 @@ from backend.schemas.indexing import (
     IndexStatistics,
     IndexStatusResponse,
 )
-from backend.utils.path_utils import translate_to_container_path
+from backend.utils.path_utils import translate_to_container_path, is_outside_container_mount
 from backend.schemas.repository import (
     CreateRepositoryRequest,
     FileListResponse,
@@ -222,7 +226,18 @@ def index_repository(
 
     # Translate Windows path to container path automatically
     container_path = translate_to_container_path(body.repository_path)
-    
+
+    if is_outside_container_mount(body.repository_path):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Path '{body.repository_path}' is not reachable inside the Docker container. "
+                "Only paths under C:\\projects\\ are volume-mounted as /projects/. "
+                "Move the repository to C:\\projects\\<repo-name> or update the Docker "
+                "volume mount in docker-compose.yml to include your path."
+            ),
+        )
+
     # Scan repository files
     try:
         manifest = scan_repository(container_path)
@@ -232,7 +247,16 @@ def index_repository(
             detail=f"Cannot scan repository: {exc}",
         )
 
+    # (a) file_discovery — log supported files found
+    logger.info(
+        "file_discovery: repository_id=%s found %d supported file(s)",
+        repository_id,
+        len(manifest.supported_files),
+    )
+
     # Extract CIM from python and java files
+    files_discovered = len(manifest.supported_files)
+    files_failed = 0
     repo_files = []
     for fm in manifest.supported_files:
         if fm.language not in ("python", "java"):
@@ -246,17 +270,85 @@ def index_repository(
                 pr = parse_java(src)
                 rf = extract_java(pr, file_path=fm.absolute_path, file_id=fm.sha256)
             repo_files.append(rf)
-        except Exception:
-            pass  # skip unparseable files silently
+        except Exception as exc:
+            logger.warning("Failed to parse %s: %s", fm.absolute_path, exc)
+            files_failed += 1
+
+    # (b) parsing_extraction — log parsed vs failed counts
+    logger.info(
+        "parsing_extraction: repository_id=%s parsed %d file(s), %d failure(s)",
+        repository_id,
+        len(repo_files),
+        files_failed,
+    )
 
     # Run the indexing pipeline
     try:
+        # (c) chunking_embedding_upsert start
+        logger.info(
+            "chunking_embedding_upsert: starting pipeline for repository_id=%s",
+            repository_id,
+        )
         stats = pipeline.run(repository_id=repository_id, repo_files=repo_files)
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Indexing failed.",
         )
+
+    # (d) chunking_embedding_upsert done
+    logger.info(
+        "chunking_embedding_upsert: done for repository_id=%s — "
+        "chunks_created=%d chunks_indexed=%d embedding_batches=%d status=%s",
+        repository_id,
+        stats.chunks_created,
+        stats.chunks_indexed,
+        stats.embedding_batches,
+        stats.status,
+    )
+
+    stats.files_discovered = files_discovered
+    stats.files_failed = files_failed
+
+    # Build Neo4j graph (only if Qdrant step did not hard-fail)
+    if stats.status != "failed":
+        try:
+            GraphSchema(retriever._client).apply()
+            repo_name = container_path.rstrip("/").split("/")[-1] or repository_id
+            # (e) graph_build start
+            logger.info(
+                "graph_build: starting Neo4j graph build for repository_id=%s",
+                repository_id,
+            )
+            graph_stats = build_repository_graph(
+                repository_files=repo_files,
+                repository_name=repo_name,
+                client=retriever._client,
+                repository_id=repository_id,
+            )
+            stats.graph_nodes_created = (
+                graph_stats.files_processed
+                + graph_stats.classes
+                + graph_stats.functions
+                + graph_stats.methods
+            )
+            stats.graph_relationships_created = (
+                graph_stats.calls_resolved
+                + graph_stats.inheritance_relationships
+            )
+            # (f) graph_build done
+            logger.info(
+                "graph_build: done for repository_id=%s — "
+                "graph_nodes_created=%d graph_relationships_created=%d",
+                repository_id,
+                stats.graph_nodes_created,
+                stats.graph_relationships_created,
+            )
+        except Exception as exc:
+            logger.error("GraphBuilder failed for %s: %s", repository_id, exc)
+            stats.errors.append(f"Graph build failed: {exc}")
+            if stats.status == "completed":
+                stats.status = "partial"
 
     # Store status for GET /index/status
     now = datetime.now(timezone.utc).isoformat()
@@ -284,9 +376,6 @@ def delete_repository(
     pipeline: IndexingPipeline = Depends(get_indexing_pipeline),
 ) -> dict:
     """Delete repository and all its data."""
-    import logging
-    logger = logging.getLogger(__name__)
-    
     # Check if repository exists
     repo = retriever.get_repository(repository_id)
     if repo is None:
@@ -359,9 +448,6 @@ def reindex_repository(
     retriever: GraphRetriever = Depends(get_graph_retriever),
 ) -> IndexResponse:
     """Clear existing data and re-index repository."""
-    import logging
-    logger = logging.getLogger(__name__)
-    
     # Check if repository exists, if not create it
     repo = retriever.get_repository(repository_id)
     if repo is None:

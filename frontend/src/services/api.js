@@ -137,16 +137,11 @@ export const searchEntities = async (query) => {
 };
 
 export const semanticSearch = async (query, limit = 10, depth = 1, repositoryId = null) => {
-  const data = {
-    query,
-    limit,
-    depth,
-  };
+  const params = { q: query, limit, depth };
   if (repositoryId) {
-    data.repository_id = repositoryId;
+    params.repository_id = repositoryId;
   }
-  
-  const response = await apiClient.post('/retrieval/semantic', data);
+  const response = await apiClient.get('/search/semantic', { params });
   return response.data;
 };
 

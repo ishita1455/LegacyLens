@@ -1,0 +1,440 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Fix `.env.example` — add three missing variables": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626113
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941643453
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941768543
+      }
+    ],
+    "1.2 Verify `.gitignore` contains a standalone `.env` entry": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626306
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941653626
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941776295
+      }
+    ],
+    "1.3 Verify `docker-compose.yml` backend environment overrides": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626402
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941662303
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941784369
+      }
+    ],
+    "1.4 Update `pytest.ini` testpaths to include `tests/e2e`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626497
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941666861
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941790891
+      }
+    ],
+    "2.1 Add stage `INFO` log statements to `backend/routers/repositories.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626611
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941798091
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941946172
+      }
+    ],
+    "2.2 Add stage `INFO` log statements to `analyzer/pipeline/indexing_pipeline.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626706
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941805655
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941955141
+      }
+    ],
+    "3.1 Create `tests/e2e/__init__.py` and `tests/e2e/conftest.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626799
+      },
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941963875
+      },
+      {
+        "executionId": "c4605ca4-87e6-4eec-a9cc-1afa1c779c13",
+        "chatSessionId": "sess_0047b17a-6128-4227-a797-c64de6cb22d9",
+        "timestamp": 1790942557650
+      },
+      {
+        "executionId": "c4605ca4-87e6-4eec-a9cc-1afa1c779c13",
+        "chatSessionId": "sess_0047b17a-6128-4227-a797-c64de6cb22d9",
+        "timestamp": 1790943040891
+      }
+    ],
+    "4.1 Create `tests/e2e/test_docker_health.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626892
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790947565815
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948478217
+      }
+    ],
+    "4.2 Create `tests/e2e/test_indexing_e2e.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941626976
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790947577529
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948483894
+      }
+    ],
+    "4.3.1 Write property test for Qdrant filter returns only matching repository points": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627067
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948494460
+      }
+    ],
+    "4.3.2 Write property test for indexed point payload structure invariant": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627209
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948504068
+      }
+    ],
+    "4.4.1 Write property test for search score bounds": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627299
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948513242
+      }
+    ],
+    "4.4.2 Write property test for search limit is always respected": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627419
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948522804
+      }
+    ],
+    "4.5 Create `tests/e2e/test_hybrid_retrieval_e2e.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627574
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790947612767
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948530175
+      }
+    ],
+    "4.6 Create `tests/e2e/test_rag_e2e.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627694
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948537663
+      },
+      {
+        "executionId": "48df61db-f3d6-4696-8cbe-d329a56bc5c7",
+        "chatSessionId": "sess_517b002c-fe83-457d-9cae-0341b612b23a",
+        "timestamp": 1791032631818
+      },
+      {
+        "executionId": "48df61db-f3d6-4696-8cbe-d329a56bc5c7",
+        "chatSessionId": "sess_517b002c-fe83-457d-9cae-0341b612b23a",
+        "timestamp": 1791033136582
+      }
+    ],
+    "4.7 Create `tests/e2e/test_frontend_backend_integration.py`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627789
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948546973
+      },
+      {
+        "executionId": "5729db39-a2f1-459d-a3e9-62289ec06681",
+        "chatSessionId": "sess_86da4f9a-d7a4-4aa0-8151-a3e8dacdf609",
+        "timestamp": 1791033222014
+      },
+      {
+        "executionId": "5729db39-a2f1-459d-a3e9-62289ec06681",
+        "chatSessionId": "sess_86da4f9a-d7a4-4aa0-8151-a3e8dacdf609",
+        "timestamp": 1791033458210
+      }
+    ],
+    "4.8.1 Write property test for Qdrant idempotency — no duplicate accumulation": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941627902
+      },
+      {
+        "executionId": "b84c1636-7ef1-4ebb-9118-900a4c134fdd",
+        "chatSessionId": "sess_4d069699-4fbe-4da5-b444-0ea3f07acb24",
+        "timestamp": 1791033995449
+      }
+    ],
+    "4.8.2 Write property test for Neo4j indexing idempotency — no duplicate nodes": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941628044
+      },
+      {
+        "executionId": "b84c1636-7ef1-4ebb-9118-900a4c134fdd",
+        "chatSessionId": "sess_4d069699-4fbe-4da5-b444-0ea3f07acb24",
+        "timestamp": 1791033995882
+      }
+    ],
+    "5. Checkpoint — Verify no regressions before documentation": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941628268
+      },
+      {
+        "executionId": "cffba4a1-1edc-41a1-892e-93810bfee5b0",
+        "chatSessionId": "sess_85b2b9a6-7a8e-4dd6-87ea-6f2be389f29d",
+        "timestamp": 1791034049543
+      },
+      {
+        "executionId": "cffba4a1-1edc-41a1-892e-93810bfee5b0",
+        "chatSessionId": "sess_85b2b9a6-7a8e-4dd6-87ea-6f2be389f29d",
+        "timestamp": 1791034530098
+      }
+    ],
+    "6.1 Rewrite `README.md` with all required sections": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941628607
+      },
+      {
+        "executionId": "d7ad9df0-e7cf-44d3-b00c-2de57668393a",
+        "chatSessionId": "sess_8f185f0a-9ec7-474d-9316-687d6078a612",
+        "timestamp": 1791035400721
+      },
+      {
+        "executionId": "d7ad9df0-e7cf-44d3-b00c-2de57668393a",
+        "chatSessionId": "sess_8f185f0a-9ec7-474d-9316-687d6078a612",
+        "timestamp": 1791036728431
+      }
+    ],
+    "6.2 Create `docs/system-verification.md`": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941628719
+      },
+      {
+        "executionId": "d7ad9df0-e7cf-44d3-b00c-2de57668393a",
+        "chatSessionId": "sess_8f185f0a-9ec7-474d-9316-687d6078a612",
+        "timestamp": 1791035409135
+      },
+      {
+        "executionId": "d7ad9df0-e7cf-44d3-b00c-2de57668393a",
+        "chatSessionId": "sess_8f185f0a-9ec7-474d-9316-687d6078a612",
+        "timestamp": 1791036739722
+      }
+    ],
+    "7. Final checkpoint — All test suites pass": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941629194
+      },
+      {
+        "executionId": "aa8c8795-64e7-4366-ae63-9f7d66a1a0ff",
+        "chatSessionId": "sess_7b7f3b93-56f4-404d-8b88-7bf7a03cba66",
+        "timestamp": 1791036852220
+      },
+      {
+        "executionId": "aa8c8795-64e7-4366-ae63-9f7d66a1a0ff",
+        "chatSessionId": "sess_7b7f3b93-56f4-404d-8b88-7bf7a03cba66",
+        "timestamp": 1791037216424
+      }
+    ],
+    "1. Infrastructure fixes": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941790977
+      }
+    ],
+    "2. Pipeline logging enhancements": [
+      {
+        "executionId": "d1f9b102-3331-470d-a29a-1929cfea6a6d",
+        "chatSessionId": "sess_72ef9c28-329e-4419-aace-106b167f6f41",
+        "timestamp": 1790941955262
+      }
+    ],
+    "3. E2E test suite foundation": [
+      {
+        "executionId": "c4605ca4-87e6-4eec-a9cc-1afa1c779c13",
+        "chatSessionId": "sess_0047b17a-6128-4227-a797-c64de6cb22d9",
+        "timestamp": 1790943041043
+      }
+    ],
+    "4.3 Create `tests/e2e/test_neo4j_qdrant_consistency.py`": [
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790947590202
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948504169
+      }
+    ],
+    "4.4 Create `tests/e2e/test_semantic_search_e2e.py`": [
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790947600882
+      },
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948522900
+      }
+    ],
+    "4.8 Create `tests/e2e/test_reindexing_e2e.py`": [
+      {
+        "executionId": "d1f55e9e-9b26-44b5-910f-d3536992ee55",
+        "chatSessionId": "sess_561ecfd4-6b4e-479c-a77f-3650b0af1679",
+        "timestamp": 1790948553986
+      },
+      {
+        "executionId": "b84c1636-7ef1-4ebb-9118-900a4c134fdd",
+        "chatSessionId": "sess_4d069699-4fbe-4da5-b444-0ea3f07acb24",
+        "timestamp": 1791033733378
+      },
+      {
+        "executionId": "b84c1636-7ef1-4ebb-9118-900a4c134fdd",
+        "chatSessionId": "sess_4d069699-4fbe-4da5-b444-0ea3f07acb24",
+        "timestamp": 1791033988397
+      }
+    ],
+    "4. E2E test modules": [
+      {
+        "executionId": "b84c1636-7ef1-4ebb-9118-900a4c134fdd",
+        "chatSessionId": "sess_4d069699-4fbe-4da5-b444-0ea3f07acb24",
+        "timestamp": 1791033988535
+      }
+    ],
+    "6. Documentation": [
+      {
+        "executionId": "d7ad9df0-e7cf-44d3-b00c-2de57668393a",
+        "chatSessionId": "sess_8f185f0a-9ec7-474d-9316-687d6078a612",
+        "timestamp": 1791036739919
+      }
+    ]
+  }
+}

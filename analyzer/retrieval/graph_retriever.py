@@ -237,7 +237,7 @@ class GraphRetriever:
         RETURN r.id AS id, r.name AS name
         ORDER BY r.name
         """
-        rows = self._client.execute_query(query, {})
+        rows = self._client.execute_read(query, {})
         return [
             GraphEntity(
                 id=row["id"],

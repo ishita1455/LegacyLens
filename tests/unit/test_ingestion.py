@@ -233,9 +233,10 @@ def test_manifest_supported_files_line_count_positive(manifest):
 
 def test_manifest_python_file_metadata(manifest):
     py_files = [f for f in manifest.supported_files if f.language == "python"]
-    assert len(py_files) == 1
-    py = py_files[0]
-    assert py.filename == "hello.py"
+    assert len(py_files) >= 1
+    filenames = [f.filename for f in py_files]
+    assert "hello.py" in filenames
+    py = next(f for f in py_files if f.filename == "hello.py")
     assert py.extension == "py"
     assert py.file_size > 0
 

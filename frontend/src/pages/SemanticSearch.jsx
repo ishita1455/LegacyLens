@@ -24,7 +24,7 @@ const SemanticSearch = () => {
 
     try {
       const response = await semanticSearch(query, 10, 1, selectedRepositoryId || null);
-      setResults(response.results || []);
+      setResults(response.items || []);
     } catch (err) {
       setError(err.response?.data?.detail || 'Search failed');
       setResults([]);

@@ -42,3 +42,33 @@ def translate_to_container_path(path: str) -> str:
     
     # If no conversion needed, return as-is
     return path.replace('\\', '/')
+
+
+def is_outside_container_mount(path: str) -> bool:
+    """
+    Determine whether a path is reachable inside the Docker container.
+
+    The container only mounts paths under C:\\projects\\ (or any drive letter
+    followed by \\projects\\) as /projects/.  Any other path cannot be reached
+    from inside the container.
+
+    Args:
+        path: The path to check (Windows or Unix style)
+
+    Returns:
+        False if the path is under /projects/ or C:\\projects\\ (valid mount)
+        True  if the path is outside any known mount point
+    """
+    # Already a valid container path
+    if path.startswith('/projects/'):
+        return False
+
+    # Any Windows drive letter followed by projects\ or projects/
+    windows_projects_pattern = re.compile(
+        r'^[A-Za-z]:[/\\]projects[/\\]', re.IGNORECASE
+    )
+    if windows_projects_pattern.match(path):
+        return False
+
+    # Everything else is outside the container mount
+    return True

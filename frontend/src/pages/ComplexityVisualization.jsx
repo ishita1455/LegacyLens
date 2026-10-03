@@ -26,7 +26,7 @@ const ComplexityVisualization = () => {
         params: selectedRepositoryId ? { repository_id: selectedRepositoryId } : {}
       });
       
-      const entities = response.data.entities || [];
+      const entities = response.data.items || [];
       
       // Calculate complexity for functions and methods
       const complexItems = entities

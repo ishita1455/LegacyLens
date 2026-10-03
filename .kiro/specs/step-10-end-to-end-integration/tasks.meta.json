@@ -1,0 +1,706 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration tests (BEFORE implementing any fix)": {
+      "status": "passed",
+      "failingExample": "All 8 bug condition tests FAILED on unfixed code as expected (this is the SUCCESS condition):\n\nBug 1: AssertionError: BUG 1 CONFIRMED: build_repository_graph was NEVER called after pipeline.run(). Neo4j will be empty after indexing.\n\nBug 2: AssertionError: BUG 2 CONFIRMED: semanticSearch uses POST (should be GET). Function body uses apiClient.post('/retrieval/semantic', data)\n\nBug 3: AssertionError: BUG 3 CONFIRMED: SemanticSearch.jsx reads 'response.results' but the backend returns 'items'. setResults() will always receive [] even when items are present.\n\nBug 4: AssertionError: BUG 4 CONFIRMED: ComplexityVisualization.jsx reads 'response.data.entities' but EntityListResponse uses 'items'. The entities array will always be undefined.\n\nBug 5: AssertionError: BUG 5 CONFIRMED: list_repositories calls execute_query (write path) instead of execute_read. All other methods in GraphRetriever use execute_read exclusively.\n\nBug 6: AssertionError: BUG 6 CONFIRMED: No WARNING was logged when a file failed to parse. The exception was silently swallowed with bare 'except Exception: pass'.\n\nBug 7: AssertionError: BUG 7 CONFIRMED: IndexingStats has no 'graph_nodes_created' field. IndexingStats(repository_id='r', files_processed=0, ...) has no graph metrics.\n\nBug 8: AssertionError: BUG 8 CONFIRMED: scan_repository WAS called for an out-of-mount path 'C:\\Users\\test\\repo'. The endpoint should return HTTP 422 BEFORE attempting to scan.",
+      "lastRunTimestamp": 1790913592988
+    },
+    "6.2 Verify bug condition exploration test for Bug 5 now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1790916983645
+    },
+    "8.2 Verify bug condition exploration test for Bug 3 now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1790918095767
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration tests (BEFORE implementing any fix)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912629170
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912650999
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790913616178
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing any fix)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912630457
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790913625020
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790914037659
+      }
+    ],
+    "3.1 Add new fields to `IndexingStats` dataclass in `analyzer/pipeline/indexing_pipeline.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912630638
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790914052467
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790914505651
+      }
+    ],
+    "3.2 Mirror the four new fields in `IndexStatistics` Pydantic model in `backend/schemas/indexing.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912630747
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790914510200
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915463874
+      }
+    ],
+    "3.3 Verify bug condition exploration test for Bug 7 now passes": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912630852
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915472065
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915528376
+      }
+    ],
+    "3.4 Verify preservation tests still pass after step 3": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912630955
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915534063
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915665654
+      }
+    ],
+    "4.1 Implement `is_outside_container_mount(path: str) -> bool` in `backend/utils/path_utils.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631138
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915671228
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915761705
+      }
+    ],
+    "4.2 Verify bug condition exploration test for Bug 8 path guard now passes (partial — endpoint guard comes in task 5)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631227
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915770340
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915913998
+      }
+    ],
+    "4.3 Verify preservation tests still pass after step 4": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631315
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915919000
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915990359
+      }
+    ],
+    "5.1 Add imports for `build_repository_graph`, `GraphSchema`, `is_outside_container_mount`, and `logger` to `backend/routers/repositories.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631406
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916000738
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916124833
+      }
+    ],
+    "5.2 Add HTTP 422 guard for out-of-mount paths (Bug 8)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631532
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916134554
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916200715
+      }
+    ],
+    "5.3 Replace silent parse failure with logging and counter (Bug 6)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631618
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916210099
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916265105
+      }
+    ],
+    "5.4 Assign discovery/failure counts to stats after `pipeline.run()` returns (Bug 7 — endpoint side)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631710
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916272525
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916383014
+      }
+    ],
+    "5.5 Call `build_repository_graph` after `pipeline.run()` (Bug 1)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631796
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916394538
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916653835
+      }
+    ],
+    "5.6 Verify bug condition exploration tests for Bugs 1, 6, 8 now pass": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631895
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916663617
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916730092
+      }
+    ],
+    "5.7 Verify preservation tests still pass after step 5": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912631982
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916740052
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916805630
+      }
+    ],
+    "6.1 Change `execute_query` to `execute_read` in `list_repositories` in `analyzer/retrieval/graph_retriever.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632098
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916817211
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916925933
+      }
+    ],
+    "6.2 Verify bug condition exploration test for Bug 5 now passes": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632189
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916935815
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917007062
+      }
+    ],
+    "6.3 Verify preservation tests still pass after step 6": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632280
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917018373
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917115697
+      }
+    ],
+    "7.1 Replace `POST /retrieval/semantic` with `GET /search/semantic?q=...` in `semanticSearch`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632370
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917138319
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917529177
+      }
+    ],
+    "7.2 Verify bug condition exploration test for Bug 2 now passes": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632457
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917539533
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917601640
+      }
+    ],
+    "7.3 Verify preservation tests still pass after step 7": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632545
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917611530
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917717954
+      }
+    ],
+    "8.1 Change `response.results` to `response.items` in `SemanticSearch.jsx`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632638
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917724179
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917873392
+      }
+    ],
+    "8.2 Verify bug condition exploration test for Bug 3 now passes": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632723
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917880302
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918115015
+      }
+    ],
+    "8.3 Verify preservation tests still pass after step 8": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632814
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918124029
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918316429
+      }
+    ],
+    "9.1 Change `response.data.entities` to `response.data.items` in `ComplexityVisualization.jsx`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632906
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918323741
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918467298
+      }
+    ],
+    "9.2 Verify bug condition exploration test for Bug 4 now passes": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912632996
+      },
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918477975
+      },
+      {
+        "executionId": "60f7850f-ea57-4b91-8d23-e47c5ee27b18",
+        "chatSessionId": "sess_110bbf06-6154-4147-8f74-7fc1df44f00e",
+        "timestamp": 1790936499478
+      },
+      {
+        "executionId": "60f7850f-ea57-4b91-8d23-e47c5ee27b18",
+        "chatSessionId": "sess_110bbf06-6154-4147-8f74-7fc1df44f00e",
+        "timestamp": 1790936625610
+      }
+    ],
+    "9.3 Verify preservation tests still pass after step 9": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633081
+      },
+      {
+        "executionId": "60f7850f-ea57-4b91-8d23-e47c5ee27b18",
+        "chatSessionId": "sess_110bbf06-6154-4147-8f74-7fc1df44f00e",
+        "timestamp": 1790936634081
+      },
+      {
+        "executionId": "60f7850f-ea57-4b91-8d23-e47c5ee27b18",
+        "chatSessionId": "sess_110bbf06-6154-4147-8f74-7fc1df44f00e",
+        "timestamp": 1790936640557
+      }
+    ],
+    "10.1 Create `tests/fixtures/sample_repo/main.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633172
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936694988
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936870592
+      }
+    ],
+    "10.2 Create `tests/fixtures/sample_repo/utils.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633288
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936699724
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936878625
+      }
+    ],
+    "10.3 Create `tests/fixtures/sample_repo/models.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633380
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936706632
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936884957
+      }
+    ],
+    "10.4 Create `tests/fixtures/sample_repo/services.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633471
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936710601
+      },
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936891943
+      }
+    ],
+    "11.1 Create `tests/unit/test_backend/test_repositories_index.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633563
+      },
+      {
+        "executionId": "963803c2-578c-4a63-b416-e7b50769f32f",
+        "chatSessionId": "sess_d76c89ff-8cb8-489a-b94c-2bc20670a021",
+        "timestamp": 1790936970058
+      },
+      {
+        "executionId": "963803c2-578c-4a63-b416-e7b50769f32f",
+        "chatSessionId": "sess_d76c89ff-8cb8-489a-b94c-2bc20670a021",
+        "timestamp": 1790937229107
+      }
+    ],
+    "11.2 Create `tests/unit/test_backend/test_path_utils_extended.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633664
+      },
+      {
+        "executionId": "963803c2-578c-4a63-b416-e7b50769f32f",
+        "chatSessionId": "sess_d76c89ff-8cb8-489a-b94c-2bc20670a021",
+        "timestamp": 1790936975018
+      },
+      {
+        "executionId": "963803c2-578c-4a63-b416-e7b50769f32f",
+        "chatSessionId": "sess_d76c89ff-8cb8-489a-b94c-2bc20670a021",
+        "timestamp": 1790937235049
+      }
+    ],
+    "12.1 Create `tests/integration/test_e2e_indexing.py` with skip markers for live services": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633754
+      },
+      {
+        "executionId": "1f1f535e-56d2-4ffb-a36d-0b2eec248699",
+        "chatSessionId": "sess_a5c6957a-0f91-439b-b5d9-cc427bc9a23f",
+        "timestamp": 1790937282991
+      },
+      {
+        "executionId": "1f1f535e-56d2-4ffb-a36d-0b2eec248699",
+        "chatSessionId": "sess_a5c6957a-0f91-439b-b5d9-cc427bc9a23f",
+        "timestamp": 1790937644977
+      }
+    ],
+    "13. Checkpoint — Ensure all tests pass": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790912633848
+      },
+      {
+        "executionId": "aa0598cc-d337-42dd-a644-3d07190d994b",
+        "chatSessionId": "sess_a5c6957a-0f91-439b-b5d9-cc427bc9a23f",
+        "timestamp": 1790937743680
+      },
+      {
+        "executionId": "aa0598cc-d337-42dd-a644-3d07190d994b",
+        "chatSessionId": "sess_a5c6957a-0f91-439b-b5d9-cc427bc9a23f",
+        "timestamp": 1790938593290
+      }
+    ],
+    "3. Extend IndexingStats with four new fields": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915665977
+      }
+    ],
+    "4. Add `is_outside_container_mount` helper to `backend/utils/path_utils.py`": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790915990509
+      }
+    ],
+    "5. Fix the `repositories.py` index endpoint (Bugs 1, 6, 8 — backend)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790916805836
+      }
+    ],
+    "6. Fix `GraphRetriever.list_repositories` to use `execute_read` (Bug 5)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917115832
+      }
+    ],
+    "7. Fix `semanticSearch` in `frontend/src/services/api.js` (Bug 2)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790917718108
+      }
+    ],
+    "8. Fix `SemanticSearch.jsx` response field name (Bug 3)": [
+      {
+        "executionId": "88f2560c-c141-4f5c-9124-22e9c5fcf125",
+        "chatSessionId": "sess_5c9b709d-cd17-4021-bd78-520b3de360fe",
+        "timestamp": 1790918316554
+      }
+    ],
+    "9. Fix `ComplexityVisualization.jsx` response field name (Bug 4)": [
+      {
+        "executionId": "60f7850f-ea57-4b91-8d23-e47c5ee27b18",
+        "chatSessionId": "sess_110bbf06-6154-4147-8f74-7fc1df44f00e",
+        "timestamp": 1790936640645
+      }
+    ],
+    "10. Create sample fixture repository for integration tests": [
+      {
+        "executionId": "feb12198-de9c-4036-bf98-1aa0c6d8c23b",
+        "chatSessionId": "sess_700d96ee-3476-4888-b9fd-9059ac9bcc10",
+        "timestamp": 1790936892051
+      }
+    ],
+    "11. Write unit tests for backend fixes": [
+      {
+        "executionId": "963803c2-578c-4a63-b416-e7b50769f32f",
+        "chatSessionId": "sess_d76c89ff-8cb8-489a-b94c-2bc20670a021",
+        "timestamp": 1790937235138
+      }
+    ],
+    "12. Write integration and property-based tests": [
+      {
+        "executionId": "1f1f535e-56d2-4ffb-a36d-0b2eec248699",
+        "chatSessionId": "sess_a5c6957a-0f91-439b-b5d9-cc427bc9a23f",
+        "timestamp": 1790937645079
+      }
+    ]
+  }
+}
