@@ -1,0 +1,113 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write bug condition exploration tests": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256165061
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256600343
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fixes)": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256166064
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256836230
+      }
+    ],
+    "3.1 Add entity_type computed field to EntityResponse schema": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256166397
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257081063
+      }
+    ],
+    "3.2 Add cleanFilePath helper and clean paths in CodeExplorer": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256166660
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256837976
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257082366
+      }
+    ],
+    "3.3 Add D3 zoom/pan behavior to KnowledgeGraph": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256167023
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257134202
+      }
+    ],
+    "3.4 Verify bug condition exploration tests now pass": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256167319
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257146974
+      }
+    ],
+    "3.5 Verify preservation tests still pass": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256167621
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257147463
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass and perform manual verification": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791256167952
+      },
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257148890
+      }
+    ],
+    "3. Implement the three fixes": [
+      {
+        "executionId": "d675357f-0a36-4827-8860-01076ed89d23",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791257147568
+      }
+    ]
+  }
+}

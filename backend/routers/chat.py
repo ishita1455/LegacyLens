@@ -126,44 +126,36 @@ async def chat(
         
         if last_user_message:
             try:
-                # Retrieve relevant code context
                 query = last_user_message["content"]
-                results = retriever.retrieve(
+                results = retriever.search(
                     query=query,
                     limit=5,
                     graph_depth=1,
                     repository_id=request.repository_id,
                 )
-                
-                # Build context string from results
+
                 context_parts = []
-                for result in results.results[:5]:  # Top 5 results
-                    if result.entity:
-                        context_parts.append(
-                            f"[{result.entity.name}] in {result.entity.file_path or 'unknown'}"
-                        )
-                        if result.chunk and result.chunk.content:
-                            # Limit chunk content to 500 chars
-                            content = result.chunk.content[:500]
-                            context_parts.append(f"```\n{content}\n```")
-                
+                for result in results:
+                    name = result.entity_name or result.entity_id
+                    file_path = result.file_path or "unknown"
+                    context_parts.append(f"[{name}] in {file_path}")
+                    chunk_content = result.vector_payload.get("content", "")
+                    if chunk_content:
+                        context_parts.append(f"```\n{chunk_content[:500]}\n```")
+
                 if context_parts:
                     context_message = (
                         "Here is relevant code context from the repository:\n\n"
                         + "\n\n".join(context_parts)
-                        + "\n\nPlease use this context to answer the user's question."
+                        + "\n\nPlease use this context to answer the user''s question."
                     )
-                    
-                    # Insert context before the last user message
                     messages.insert(-1, {
                         "role": "system",
                         "content": context_message,
                     })
-                    
-                    logger.info("Retrieved %d context results for chat", len(results.results))
+                    logger.info("Retrieved %d RAG context results for chat", len(results))
             except Exception as exc:
                 logger.warning("Failed to retrieve RAG context: %s", exc)
-                # Continue without RAG context
 
     # Add system message if not present
     if not any(msg["role"] == "system" for msg in messages):

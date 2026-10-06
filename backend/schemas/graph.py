@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class EntityResponse(BaseModel):
@@ -30,11 +30,18 @@ class EntityResponse(BaseModel):
     return_type: Optional[str] = Field(None, description="Declared return type, if any.")
     parent_class: Optional[str] = Field(None, description="Enclosing class name (Method nodes only).")
 
+    @computed_field
+    @property
+    def entity_type(self) -> Optional[str]:
+        """Lowercase entity type derived from label for frontend compatibility."""
+        return self.label.lower() if self.label else None
+
     model_config = {
         "json_schema_extra": {
             "example": {
                 "id": "c9d94e3997625eea",
                 "label": "Method",
+                "entity_type": "method",
                 "name": "bark",
                 "file_path": "/repo/dog.py",
                 "start_line": 5,

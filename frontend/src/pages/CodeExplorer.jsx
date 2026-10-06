@@ -5,6 +5,12 @@ import apiClient from '../services/api';
 import Editor from '@monaco-editor/react';
 import './CodeExplorer.css';
 
+// Helper function to clean file paths by removing /projects/{repoName}/ prefix
+const cleanFilePath = (filePath) => {
+  if (!filePath) return filePath;
+  return filePath.replace(/^\/projects\/[^\/]+\//, '');
+};
+
 const CodeExplorer = () => {
   const { selectedRepositoryId, repositories } = useRepository();
   const selectedRepo = repositories.find(r => r.id === selectedRepositoryId);
@@ -42,7 +48,9 @@ const CodeExplorer = () => {
       
       entities.forEach(entity => {
         if (entity.file_path) {
-          filesSet.add(entity.file_path);
+          // Clean the file path before adding to filesSet
+          const cleanedPath = cleanFilePath(entity.file_path);
+          filesSet.add(cleanedPath);
         }
       });
       
@@ -92,8 +100,8 @@ const CodeExplorer = () => {
       
       const entities = response.data.items || [];
       
-      // Get entities for this file
-      const fileEntities = entities.filter(e => e.file_path === filePath);
+      // Get entities for this file - clean the entity paths for comparison
+      const fileEntities = entities.filter(e => cleanFilePath(e.file_path) === filePath);
       
       // Extract info
       const classes = fileEntities.filter(e => e.entity_type === 'class');

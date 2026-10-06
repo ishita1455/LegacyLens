@@ -104,19 +104,30 @@ const KnowledgeGraph = () => {
     const width = svgRef.current.clientWidth;
     const height = svgRef.current.clientHeight;
 
+    // Step 1: Create container group for all visualization elements
+    const g = svg.append('g');
+
+    // Step 2: Create and attach zoom behavior
+    const zoom = d3.zoom()
+      .scaleExtent([0.1, 4])
+      .on('zoom', (event) => {
+        g.attr('transform', event.transform);
+      });
+    svg.call(zoom);
+
     const simulation = d3.forceSimulation(graphData.nodes)
       .force('link', d3.forceLink(graphData.links).id(d => d.id).distance(150))
       .force('charge', d3.forceManyBody().strength(-500))
       .force('center', d3.forceCenter(width / 2, height / 2));
 
-    const link = svg.append('g')
+    const link = g.append('g')
       .selectAll('line')
       .data(graphData.links)
       .enter().append('line')
       .attr('stroke', '#4a5568')
       .attr('stroke-width', 2);
 
-    const linkLabel = svg.append('g')
+    const linkLabel = g.append('g')
       .selectAll('text')
       .data(graphData.links)
       .enter().append('text')
@@ -124,7 +135,7 @@ const KnowledgeGraph = () => {
       .attr('fill', '#718096')
       .text(d => d.type);
 
-    const node = svg.append('g')
+    const node = g.append('g')
       .selectAll('g')
       .data(graphData.nodes)
       .enter().append('g')

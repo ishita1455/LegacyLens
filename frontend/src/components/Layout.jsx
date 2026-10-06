@@ -8,10 +8,10 @@ import {
   FiGitMerge, 
   FiMessageSquare,
   FiLayers,
-  FiUpload,
   FiActivity,
   FiRefreshCw,
-  FiTrash2
+  FiTrash2,
+  FiHome
 } from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
 import { reindexRepository, deleteRepository } from '../services/api';
@@ -93,16 +93,15 @@ const Layout = ({ children }) => {
     }
   };
 
-  const navItems = [
-    { path: '/', icon: FiGrid, label: 'Dashboard' },
-    { path: '/repository-manager', icon: FiUpload, label: 'Repository Manager' },
+  const navItems = selectedRepositoryId ? [
+    { path: '/dashboard', icon: FiGrid, label: 'Dashboard' },
     { path: '/code-explorer', icon: FiCode, label: 'Code Explorer' },
     { path: '/knowledge-graph', icon: FiGitBranch, label: 'Knowledge Graph' },
     { path: '/complexity', icon: FiActivity, label: 'Complexity Heat Map' },
     { path: '/semantic-search', icon: FiSearch, label: 'Semantic Search' },
     { path: '/impact-analysis', icon: FiGitMerge, label: 'Impact Analysis' },
     { path: '/ai-chat', icon: FiMessageSquare, label: 'AI Chat' },
-  ];
+  ] : [];
 
   const selectedRepo = repositories.find(r => r.id === selectedRepositoryId);
 
@@ -115,6 +114,17 @@ const Layout = ({ children }) => {
         </div>
 
         <nav className="sidebar-nav">
+          {selectedRepositoryId && (
+            <Link
+              to="/"
+              className={`nav-item ${location.pathname === '/' ? 'active' : ''}`}
+              title="Back to repository selection"
+            >
+              <FiHome className="nav-icon" />
+              <span className="nav-label">Home</span>
+            </Link>
+          )}
+          
           {navItems.map((item) => (
             <Link
               key={item.path}
@@ -125,65 +135,69 @@ const Layout = ({ children }) => {
               <span className="nav-label">{item.label}</span>
             </Link>
           ))}
+          
+          {!selectedRepositoryId && navItems.length === 0 && (
+            <div className="sidebar-empty">
+              <p style={{ color: '#718096', padding: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>
+                Select a repository from the homepage to access features
+              </p>
+            </div>
+          )}
         </nav>
       </aside>
 
       <main className="main-content">
-        <header className="top-header">
-          <div className="repository-selector-navbar">
-            <span className="repo-label">Repository:</span>
-            {loading ? (
-              <span className="repo-loading">Loading...</span>
-            ) : error ? (
-              <span className="repo-error">{error}</span>
-            ) : repositories.length === 0 ? (
-              <span className="repo-empty">No repositories indexed</span>
-            ) : (
-              <>
-                <select 
-                  value={selectedRepositoryId || ''} 
-                  onChange={(e) => setSelectedRepositoryId(e.target.value)}
-                  className="repo-select-navbar"
-                >
-                  <option value="">All Repositories</option>
-                  {repositories.map((repo) => (
-                    <option key={repo.id} value={repo.id}>
-                      {repo.name || repo.id}
-                    </option>
-                  ))}
-                </select>
-                {selectedRepositoryId && (
-                  <>
-                    <button
-                      onClick={handleReindex}
-                      disabled={reindexing || deleting}
-                      className="reindex-button"
-                      title="Re-index this repository (clear and rebuild all data)"
-                    >
-                      <FiRefreshCw className={reindexing ? 'spinning' : ''} size={16} />
-                      {reindexing ? 'Re-indexing...' : 'Re-index'}
-                    </button>
-                    <button
-                      onClick={handleDelete}
-                      disabled={reindexing || deleting}
-                      className="delete-button"
-                      title="Delete this repository and all its data"
-                    >
-                      <FiTrash2 size={16} />
-                      {deleting ? 'Deleting...' : 'Delete'}
-                    </button>
-                  </>
-                )}
-              </>
-            )}
-          </div>
-          <div className="grounded-badge">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M13.5 5.5L6.5 12.5L2.5 8.5" stroke="#48bb78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            <span>Grounded Code Intelligence</span>
-          </div>
-        </header>
+        {selectedRepositoryId && (
+          <header className="top-header">
+            <div className="repository-selector-navbar">
+              <span className="repo-label">Repository:</span>
+              {loading ? (
+                <span className="repo-loading">Loading...</span>
+              ) : error ? (
+                <span className="repo-error">{error}</span>
+              ) : (
+                <>
+                  <select 
+                    value={selectedRepositoryId || ''} 
+                    onChange={(e) => setSelectedRepositoryId(e.target.value)}
+                    className="repo-select-navbar"
+                  >
+                    <option value="">All Repositories</option>
+                    {repositories.map((repo) => (
+                      <option key={repo.id} value={repo.id}>
+                        {repo.name || repo.id}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={handleReindex}
+                    disabled={reindexing || deleting}
+                    className="reindex-button"
+                    title="Re-index this repository (clear and rebuild all data)"
+                  >
+                    <FiRefreshCw className={reindexing ? 'spinning' : ''} size={16} />
+                    {reindexing ? 'Re-indexing...' : 'Re-index'}
+                  </button>
+                  <button
+                    onClick={handleDelete}
+                    disabled={reindexing || deleting}
+                    className="delete-button"
+                    title="Delete this repository and all its data"
+                  >
+                    <FiTrash2 size={16} />
+                    {deleting ? 'Deleting...' : 'Delete'}
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="grounded-badge">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M13.5 5.5L6.5 12.5L2.5 8.5" stroke="#48bb78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span>Grounded Code Intelligence</span>
+            </div>
+          </header>
+        )}
 
         <div className="content-area">
           {children}

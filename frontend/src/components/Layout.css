@@ -236,3 +236,22 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Hide sidebar on homepage when no repo selected */
+body:has(.homepage) .sidebar {
+  display: none !important;
+}
+
+/* Full width for homepage */
+.content-area:has(.homepage) {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+}
+
+.sidebar-empty {
+  padding: 1rem;
+  text-align: center;
+  color: #718096;
+  font-size: 0.9rem;
+}
