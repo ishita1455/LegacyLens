@@ -54,7 +54,8 @@ services:
       QDRANT_URL: http://qdrant:6333
     volumes:
       - .:/app
-      - C:\projects:/projects   # Mount Windows projects folder into container
+      - C:\:/mnt/c          # Mount entire C drive
+      - D:\:/mnt/d          # Mount entire D drive (add more drives as needed)
     depends_on:
       neo4j:
         condition: service_healthy

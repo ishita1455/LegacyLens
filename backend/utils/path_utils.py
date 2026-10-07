@@ -1,74 +1,71 @@
 """
 Path utilities for translating Windows paths to Docker container paths.
 
-Handles automatic conversion of Windows paths like C:\projects\X to /projects/X
-where C:\projects is mounted as /projects in the Docker container.
+Any Windows path  X:\some\folder  is translated to  /mnt/x/some/folder
+which matches the volume mounts in docker-compose.yml:
+  C:\  ->  /mnt/c
+  D:\  ->  /mnt/d
+  (etc.)
+
+Unix paths that already start with /mnt/ or /projects/ are passed through.
 """
 
 import re
 
 
 def translate_to_container_path(path: str) -> str:
+    """Translate any absolute path to its Docker container equivalent.
+
+    Examples
+    --------
+    C:\\projects\\SketchFill       -> /mnt/c/projects/SketchFill
+    C:/Users/daksh/repos/myapp    -> /mnt/c/Users/daksh/repos/myapp
+    D:\\work\\legacy               -> /mnt/d/work/legacy
+    /mnt/c/projects/repo          -> /mnt/c/projects/repo  (unchanged)
+    /projects/repo                -> /projects/repo        (legacy, unchanged)
     """
-    Translate a Windows path to a Docker container path.
-    
-    Examples:
-        C:\projects\SketchFill -> /projects/SketchFill
-        C:\\projects\\repo -> /projects/repo
-        /projects/repo -> /projects/repo (no change)
-    
-    Args:
-        path: The path to translate (can be Windows or Unix style)
-    
-    Returns:
-        Container path suitable for Docker volume mount
-    """
-    # If already a Unix path starting with /projects, return as-is
-    if path.startswith('/projects/'):
+    if not path:
         return path
-    
-    # Windows path pattern: C:\projects\ or C:/projects/
-    # Case-insensitive match
-    windows_pattern = re.compile(r'^[A-Za-z]:[/\\]projects[/\\]', re.IGNORECASE)
-    
-    if windows_pattern.match(path):
-        # Extract everything after 'projects\'
-        # Replace backslashes with forward slashes
-        normalized = path.replace('\\', '/')
-        # Extract the part after 'projects/'
-        parts = re.split(r'[/\\]projects[/\\]', normalized, maxsplit=1, flags=re.IGNORECASE)
-        if len(parts) == 2:
-            return f'/projects/{parts[1]}'
-    
-    # If no conversion needed, return as-is
+
+    # Already a container-style Unix path — pass through
+    if path.startswith('/'):
+        return path.replace('\\', '/')
+
+    # Windows path: X:\... or X:/...
+    windows_pattern = re.compile(r'^([A-Za-z]):[/\\](.*)', re.DOTALL)
+    match = windows_pattern.match(path)
+    if match:
+        drive_letter = match.group(1).lower()
+        rest = match.group(2).replace('\\', '/')
+        # Strip trailing slash from rest if empty
+        if rest:
+            return f'/mnt/{drive_letter}/{rest}'
+        return f'/mnt/{drive_letter}'
+
+    # Relative or unrecognised — return with forward slashes
     return path.replace('\\', '/')
 
 
 def is_outside_container_mount(path: str) -> bool:
+    """Return True if the path cannot be reached inside the Docker container.
+
+    Valid paths are:
+    - Already a Unix path starting with /
+    - Any Windows absolute path  X:\...  (all drives are mounted under /mnt/<x>)
+
+    Returns False (i.e. path IS reachable) for any absolute path.
+    Returns True only for clearly relative or malformed paths.
     """
-    Determine whether a path is reachable inside the Docker container.
+    if not path:
+        return True
 
-    The container only mounts paths under C:\\projects\\ (or any drive letter
-    followed by \\projects\\) as /projects/.  Any other path cannot be reached
-    from inside the container.
-
-    Args:
-        path: The path to check (Windows or Unix style)
-
-    Returns:
-        False if the path is under /projects/ or C:\\projects\\ (valid mount)
-        True  if the path is outside any known mount point
-    """
-    # Already a valid container path
-    if path.startswith('/projects/'):
+    # Unix paths are fine
+    if path.startswith('/'):
         return False
 
-    # Any Windows drive letter followed by projects\ or projects/
-    windows_projects_pattern = re.compile(
-        r'^[A-Za-z]:[/\\]projects[/\\]', re.IGNORECASE
-    )
-    if windows_projects_pattern.match(path):
+    # Any Windows absolute path (any drive letter)
+    if re.match(r'^[A-Za-z]:[/\\]', path):
         return False
 
-    # Everything else is outside the container mount
+    # Relative paths or other formats are not reachable
     return True
