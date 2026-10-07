@@ -1,5 +1,67 @@
 # LegacyLens
 
+🔍 **AI-powered platform for understanding legacy code** — combines static analysis, knowledge graphs, and LLMs to help you navigate complex codebases.
+
+---
+
+## ⚡ Quick Start (Windows)
+
+**One-command setup:**
+
+```powershell
+# 1. Clone the repository
+git clone <repo-url>
+cd LegacyLens
+
+# 2. Run the automated setup script
+.\setup.ps1
+```
+
+The script will:
+- ✅ Check Docker is running
+- ✅ Create `.env` file from template
+- ✅ Prompt for required passwords/API keys
+- ✅ Build and start all containers
+- ✅ Validate all services
+- ✅ Open the app in your browser
+
+**Manual setup:**
+
+```powershell
+# Copy environment template
+Copy-Item .env.example .env
+
+# Edit .env - set NEO4J_PASSWORD (required)
+# OPENROUTER_API_KEY and EMBEDDING_API_KEY are optional
+
+# Start Docker containers
+docker compose up -d --build
+
+# Wait 30 seconds for services to start
+Start-Sleep -Seconds 30
+
+# Open the app
+Start-Process http://localhost:3000
+```
+
+**Troubleshooting:** See [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) if you encounter issues.
+
+---
+
+## 📋 What You Need
+
+- **Required:**
+  - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (must be running)
+  - Set `NEO4J_PASSWORD` in `.env` (any secure password)
+
+- **Optional (for LLM features):**
+  - OpenRouter API key ([get one here](https://openrouter.ai)) → Set `OPENROUTER_API_KEY`
+  - Embedding API key (can use same as OpenRouter) → Set `EMBEDDING_API_KEY`
+
+**Note:** The app works without API keys — you can browse code, view graphs, and explore relationships. LLM features (explanations, AI chat) require API keys.
+
+---
+
 ## Overview
 
 LegacyLens is an AI-powered platform for understanding legacy software repositories. It combines static analysis (Tree-sitter / CIM extraction), a Neo4j knowledge graph, Qdrant vector search, and an OpenRouter-backed LLM to help developers navigate, explain, and reason about complex codebases.
