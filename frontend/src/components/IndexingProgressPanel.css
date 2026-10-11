@@ -1,0 +1,155 @@
+﻿.progress-panel {
+  margin-top: 1.5rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #1a1d29;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4299e1 0%, #9f7aea 100%);
+  transition: width 0.3s ease;
+  border-radius: 4px;
+}
+
+.progress-fill.complete {
+  background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+}
+
+.stage-label {
+  color: #a0aec0;
+  font-size: 0.95rem;
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.warning-banner {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: rgba(236, 201, 75, 0.1);
+  border: 1px solid #ecc94b;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.warning-icon {
+  color: #ecc94b;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.warning-body {
+  flex: 1;
+}
+
+.warning-body strong {
+  display: block;
+  color: #f6e05e;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.warning-body p {
+  color: #cbd5e0;
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+.lang-breakdown {
+  list-style: none;
+  padding: 0.75rem 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  margin: 0.75rem 0;
+}
+
+.lang-breakdown li {
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  margin: 0.25rem 0;
+  font-family: 'Courier New', monospace;
+}
+
+.warning-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.completion-summary {
+  padding: 1.5rem;
+}
+
+.completion-summary h3 {
+  color: #48bb78;
+  margin: 0 0 1rem 0;
+  font-size: 1.25rem;
+}
+
+.stats-grid-small {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.errors-section {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.errors-section h4 {
+  color: #e2e8f0;
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+}
+
+.errors-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.errors-section li {
+  color: #cbd5e0;
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+  line-height: 1.5;
+}
+
+.errors-section code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.85em;
+  color: #f6e05e;
+}

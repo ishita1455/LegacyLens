@@ -185,3 +185,38 @@ export const analyzeChangeImpact = async (entityId, depth = 3, limit = 15, repos
 
 export default apiClient;
 
+
+
+/**
+ * Open an SSE stream for live indexing progress.
+ * @param {string} repositoryId
+ * @param {string} repositoryPath
+ * @param {function} onEvent - called for each stage update
+ * @param {function} onError - called on stream error
+ * @returns {EventSource}
+ */
+export const openIndexingStream = (repositoryId, repositoryPath, onEvent, onError) => {
+  const url = `${API_BASE_URL}/repositories/${repositoryId}/index/progress?repository_path=${encodeURIComponent(repositoryPath)}`;
+
+  const es = new EventSource(url);
+
+  es.onmessage = (e) => {
+    try {
+      const event = JSON.parse(e.data);
+      onEvent(event);
+      if (event.stage === 'complete' || event.stage === 'error') {
+        es.close();
+      }
+    } catch (parseErr) {
+      onError('Failed to parse progress event');
+      es.close();
+    }
+  };
+
+  es.onerror = () => {
+    onError('Connection to server was lost');
+    es.close();
+  };
+
+  return es;
+};

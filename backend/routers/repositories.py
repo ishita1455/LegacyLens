@@ -1,11 +1,11 @@
-"""
+﻿"""
 Repository endpoints.
 
-GET  /repositories/{repository_id}              — fetch repository node
-GET  /repositories/{repository_id}/files        — list files in repository
-GET  /repositories/{repository_id}/graph        — repository graph summary
-POST /repositories/{repository_id}/index        — scan, chunk, embed, upsert into Qdrant
-GET  /repositories/{repository_id}/index/status — last indexing result
+GET  /repositories/{repository_id}              â€” fetch repository node
+GET  /repositories/{repository_id}/files        â€” list files in repository
+GET  /repositories/{repository_id}/graph        â€” repository graph summary
+POST /repositories/{repository_id}/index        â€” scan, chunk, embed, upsert into Qdrant
+GET  /repositories/{repository_id}/index/status â€” last indexing result
 """
 
 from __future__ import annotations
@@ -16,7 +16,8 @@ from typing import List
 
 logger = logging.getLogger(__name__)
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi.responses import StreamingResponse
 
 from analyzer.graph.builder import build_repository_graph
 from analyzer.graph.schema import GraphSchema
@@ -41,6 +42,10 @@ from backend.schemas.repository import (
 )
 from backend.schemas.git import GitHubCloneRequest, CloneResponse, CloneError
 from backend.services.git_service import GitService, GitCloneError
+from backend.services.indexing_progress_service import run_indexing_with_progress
+from backend.schemas.progress import ProgressEvent
+import dataclasses
+import json
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 
@@ -301,6 +306,119 @@ def get_repository_graph(
     )
 
 
+
+
+# ---------------------------------------------------------------------------
+# SSE Progress Streaming
+# ---------------------------------------------------------------------------
+
+
+def _sse_line(data: dict) -> str:
+    """Serialise a dict to an SSE data line."""
+    def _default(obj):
+        if dataclasses.is_dataclass(obj):
+            return dataclasses.asdict(obj)
+        raise TypeError(f"Not serializable: {type(obj)}")
+    return f"data: {json.dumps(data, default=_default)}\n\n"
+
+
+@router.get(
+    "/{repository_id}/index/progress",
+    summary="Stream indexing progress (SSE)",
+    description=(
+        "Opens a Server-Sent Events stream that emits one JSON event per "
+        "indexing stage: scanning -> parsing -> embedding -> graph_building -> complete."
+    ),
+    response_class=StreamingResponse,
+)
+def stream_index_progress(
+    repository_id: str,
+    repository_path: str = Query(..., description="Absolute path to repository"),
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+    pipeline: IndexingPipeline = Depends(get_indexing_pipeline),
+):
+    container_path = translate_to_container_path(repository_path)
+
+    if is_outside_container_mount(repository_path):
+        def _error():
+            yield _sse_line({"stage": "error", "percent": 0,
+                             "message": "Path is outside the Docker volume mount.",
+                             "errors": ["Path is outside the Docker volume mount."]})
+        return StreamingResponse(_error(), media_type="text/event-stream")
+
+    # Ensure repository node exists
+    repo = retriever.get_repository(repository_id)
+    if repo is None:
+        client = retriever._client
+        client.execute_query(
+            "MERGE (r:Repository {id: $id}) SET r.name = $name",
+            {"id": repository_id, "name": repository_id},
+        )
+
+    def _gen():
+        from analyzer.pipeline.indexing_pipeline import IndexingStats
+        
+        for event in run_indexing_with_progress(
+            repository_id=repository_id,
+            repository_path=container_path,
+            pipeline=pipeline,
+            retriever=retriever,
+        ):
+            # Store final stats for GET /index/status
+            if event.stage == "complete":
+                final_stats = IndexingStats(
+                    repository_id=repository_id,
+                    files_discovered=event.language_breakdown.total if event.language_breakdown else 0,
+                    files_processed=event.files_parsed,
+                    files_failed=event.files_failed,
+                    chunks_created=event.chunks_created,
+                    chunks_indexed=event.chunks_indexed,
+                    graph_nodes_created=event.graph_nodes,
+                    graph_relationships_created=event.graph_edges,
+                    errors=event.errors,
+                )
+                _STATUS_STORE[repository_id] = (
+                    final_stats,
+                    datetime.now(timezone.utc).isoformat(),
+                )
+            
+            # Convert dataclass to dict
+            event_dict = {
+                'stage': event.stage,
+                'percent': event.percent,
+                'message': event.message,
+                'files_parsed': event.files_parsed,
+                'files_failed': event.files_failed,
+                'chunks_created': event.chunks_created,
+                'chunks_indexed': event.chunks_indexed,
+                'graph_nodes': event.graph_nodes,
+                'graph_edges': event.graph_edges,
+                'is_warning': event.is_warning,
+                'warning_message': event.warning_message,
+                'errors': event.errors,
+                'skipped_files': [{'path': sf.path, 'reason': sf.reason} for sf in event.skipped_files],
+            }
+            
+            if event.language_breakdown:
+                event_dict['language_breakdown'] = {
+                    'python': event.language_breakdown.python,
+                    'java': event.language_breakdown.java,
+                    'other': event.language_breakdown.other,
+                    'total': event.language_breakdown.total,
+                    'supported': event.language_breakdown.supported,
+                }
+            
+            yield _sse_line(event_dict)
+
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
 # ---------------------------------------------------------------------------
 # Indexing endpoints
 # ---------------------------------------------------------------------------
@@ -312,7 +430,7 @@ def get_repository_graph(
     summary="Index repository into Qdrant",
     description=(
         "Scan, chunk, embed and upsert the repository's source code into "
-        "Qdrant for semantic search.  Idempotent — safe to call multiple times."
+        "Qdrant for semantic search.  Idempotent â€” safe to call multiple times."
     ),
 )
 def index_repository(
@@ -365,7 +483,7 @@ def index_repository(
             detail=f"Cannot scan repository: {exc}",
         )
 
-    # (a) file_discovery — log supported files found
+    # (a) file_discovery â€” log supported files found
     logger.info(
         "file_discovery: repository_id=%s found %d supported file(s)",
         repository_id,
@@ -392,7 +510,7 @@ def index_repository(
             logger.warning("Failed to parse %s: %s", fm.absolute_path, exc)
             files_failed += 1
 
-    # (b) parsing_extraction — log parsed vs failed counts
+    # (b) parsing_extraction â€” log parsed vs failed counts
     logger.info(
         "parsing_extraction: repository_id=%s parsed %d file(s), %d failure(s)",
         repository_id,
@@ -416,7 +534,7 @@ def index_repository(
 
     # (d) chunking_embedding_upsert done
     logger.info(
-        "chunking_embedding_upsert: done for repository_id=%s — "
+        "chunking_embedding_upsert: done for repository_id=%s â€” "
         "chunks_created=%d chunks_indexed=%d embedding_batches=%d status=%s",
         repository_id,
         stats.chunks_created,
@@ -456,7 +574,7 @@ def index_repository(
             )
             # (f) graph_build done
             logger.info(
-                "graph_build: done for repository_id=%s — "
+                "graph_build: done for repository_id=%s â€” "
                 "graph_nodes_created=%d graph_relationships_created=%d",
                 repository_id,
                 stats.graph_nodes_created,

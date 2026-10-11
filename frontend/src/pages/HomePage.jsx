@@ -2,7 +2,8 @@
 import { useNavigate } from 'react-router-dom';
 import { FiFolder, FiPlus, FiTrash2, FiRefreshCw, FiArrowRight, FiGitBranch, FiGithub } from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
-import { indexRepository, reindexRepository, deleteRepository, cloneGitHubRepository } from '../services/api';
+import { reindexRepository, deleteRepository, cloneGitHubRepository, openIndexingStream } from '../services/api';
+import IndexingProgressPanel from '../components/IndexingProgressPanel';
 import './HomePage.css';
 
 const HomePage = () => {
@@ -21,9 +22,8 @@ const HomePage = () => {
   // Manual add form
   const [newRepoId, setNewRepoId] = useState('');
   const [newRepoPath, setNewRepoPath] = useState('');
-  const [indexing, setIndexing] = useState(false);
+  const [isIndexing, setIsIndexing] = useState(false);
   const [indexError, setIndexError] = useState(null);
-  const [indexSuccess, setIndexSuccess] = useState(null);
 
   // GitHub clone form
   const [githubUrl, setGithubUrl] = useState('');
@@ -32,7 +32,11 @@ const HomePage = () => {
   const [cloneRepoId, setCloneRepoId] = useState('');
   const [isCloning, setIsCloning] = useState(false);
   const [cloneError, setCloneError] = useState(null);
-  const [cloneSuccess, setCloneSuccess] = useState(null);
+
+  // Progress tracking
+  const [progressEvents, setProgressEvents] = useState([]);
+  const [isPaused, setIsPaused] = useState(false);
+  const [streamRef, setStreamRef] = useState(null);
 
   // Re-index/delete states
   const [actionLoading, setActionLoading] = useState({});
@@ -42,30 +46,42 @@ const HomePage = () => {
     navigate('/dashboard');
   };
 
-  const handleAddRepository = async () => {
+  const handleAddRepository = () => {
     if (!newRepoId.trim() || !newRepoPath.trim()) {
       setIndexError('Please provide both repository ID and path');
       return;
     }
 
-    setIndexing(true);
+    setIsIndexing(true);
     setIndexError(null);
-    setIndexSuccess(null);
+    setProgressEvents([]);
+    setIsPaused(false);
 
-    try {
-      const result = await indexRepository(newRepoId, newRepoPath, newRepoId, '');
-      setIndexSuccess(`Successfully indexed "${newRepoId}"! Files: ${result.statistics?.files_processed || 0}, Chunks: ${result.statistics?.chunks_created || 0}`);
-      setNewRepoId('');
-      setNewRepoPath('');
-      await refreshRepositories();
-    } catch (err) {
-      setIndexError(err.response?.data?.detail || err.message || 'Failed to index repository');
-    } finally {
-      setIndexing(false);
-    }
+    const es = openIndexingStream(
+      newRepoId,
+      newRepoPath,
+      (event) => {
+        setProgressEvents(prev => [...prev, event]);
+        if (event.stage === 'complete') {
+          setIsIndexing(false);
+          refreshRepositories();
+        }
+        if (event.stage === 'error') {
+          setIsIndexing(false);
+        }
+        if (event.is_warning && event.stage === 'scanning') {
+          setIsPaused(true);
+        }
+      },
+      (errMsg) => {
+        setIndexError(errMsg);
+        setIsIndexing(false);
+      }
+    );
+    setStreamRef(es);
   };
 
-  const handleCloneRepository = async () => {
+  const handleCloneAndIndex = async () => {
     if (!githubUrl.trim() || !cloneDestination.trim()) {
       setCloneError('Please provide both GitHub URL and destination path');
       return;
@@ -73,7 +89,6 @@ const HomePage = () => {
 
     setIsCloning(true);
     setCloneError(null);
-    setCloneSuccess(null);
 
     try {
       const result = await cloneGitHubRepository(
@@ -82,22 +97,39 @@ const HomePage = () => {
         cloneRepoId || null,
         cloneBranch || null
       );
-      
-      setCloneSuccess(`Successfully cloned repository! ID: ${result.repository_id}, Files: ${result.files_found}`);
-      setGithubUrl('');
-      setCloneDestination('');
-      setCloneBranch('');
-      setCloneRepoId('');
-      
-      // Ask if user wants to index
-      if (window.confirm('Repository cloned successfully! Would you like to index it now?')) {
-        setNewRepoId(result.repository_id);
-        setNewRepoPath(result.local_path);
-        setActiveTab('manual');
-        setTimeout(() => handleAddRepository(), 100);
-      } else {
-        await refreshRepositories();
-      }
+
+      // After successful clone, start indexing with progress
+      setIsCloning(false);
+      setIsIndexing(true);
+      setProgressEvents([]);
+      setIsPaused(false);
+
+      const es = openIndexingStream(
+        result.repository_id,
+        result.local_path,
+        (event) => {
+          setProgressEvents(prev => [...prev, event]);
+          if (event.stage === 'complete') {
+            setIsIndexing(false);
+            setGithubUrl('');
+            setCloneDestination('');
+            setCloneBranch('');
+            setCloneRepoId('');
+            refreshRepositories();
+          }
+          if (event.stage === 'error') {
+            setIsIndexing(false);
+          }
+          if (event.is_warning && event.stage === 'scanning') {
+            setIsPaused(true);
+          }
+        },
+        (errMsg) => {
+          setIndexError(errMsg);
+          setIsIndexing(false);
+        }
+      );
+      setStreamRef(es);
     } catch (err) {
       const errorData = err.response?.data;
       if (errorData && typeof errorData === 'object') {
@@ -109,9 +141,20 @@ const HomePage = () => {
       } else {
         setCloneError('Failed to clone repository');
       }
-    } finally {
       setIsCloning(false);
     }
+  };
+
+  const handleProceed = () => {
+    setIsPaused(false);
+  };
+
+  const handleCancel = () => {
+    streamRef?.close();
+    setIsIndexing(false);
+    setIsCloning(false);
+    setProgressEvents([]);
+    setIsPaused(false);
   };
 
   const handleReindex = async (repoId, repoName) => {
@@ -250,6 +293,7 @@ const HomePage = () => {
             <button 
               className={`tab-button ${activeTab === 'manual' ? 'active' : ''}`}
               onClick={() => setActiveTab('manual')}
+              disabled={isIndexing || isCloning}
             >
               <FiFolder size={16} />
               Manual Path
@@ -257,6 +301,7 @@ const HomePage = () => {
             <button 
               className={`tab-button ${activeTab === 'github' ? 'active' : ''}`}
               onClick={() => setActiveTab('github')}
+              disabled={isIndexing || isCloning}
             >
               <FiGithub size={16} />
               Clone from GitHub
@@ -275,7 +320,7 @@ const HomePage = () => {
                   placeholder="e.g., my_legacy_app"
                   value={newRepoId}
                   onChange={(e) => setNewRepoId(e.target.value)}
-                  disabled={indexing}
+                  disabled={isIndexing}
                 />
                 <small>A unique identifier for this repository</small>
               </div>
@@ -289,7 +334,7 @@ const HomePage = () => {
                   placeholder="C:\projects\my_legacy_app or /projects/my_legacy_app"
                   value={newRepoPath}
                   onChange={(e) => setNewRepoPath(e.target.value)}
-                  disabled={indexing}
+                  disabled={isIndexing}
                 />
                 <small>Windows: C:\projects\YourRepo  -  Unix: /projects/YourRepo</small>
               </div>
@@ -300,29 +345,25 @@ const HomePage = () => {
                 </div>
               )}
 
-              {indexSuccess && (
-                <div className="alert alert-success">
-                  <span>{indexSuccess}</span>
-                </div>
+              {progressEvents.length > 0 && (
+                <IndexingProgressPanel
+                  events={progressEvents}
+                  onProceed={handleProceed}
+                  onCancel={handleCancel}
+                  isPaused={isPaused}
+                />
               )}
 
-              <button
-                className="btn btn-success btn-lg"
-                onClick={handleAddRepository}
-                disabled={indexing || !newRepoId.trim() || !newRepoPath.trim()}
-              >
-                {indexing ? (
-                  <>
-                    <div className="spinner"></div>
-                    Indexing Repository...
-                  </>
-                ) : (
-                  <>
-                    <FiPlus size={20} />
-                    Index & Add Repository
-                  </>
-                )}
-              </button>
+              {!isIndexing && progressEvents.length === 0 && (
+                <button
+                  className="btn btn-success btn-lg"
+                  onClick={handleAddRepository}
+                  disabled={isIndexing || !newRepoId.trim() || !newRepoPath.trim()}
+                >
+                  <FiPlus size={20} />
+                  Index & Add Repository
+                </button>
+              )}
             </div>
           )}
 
@@ -338,7 +379,7 @@ const HomePage = () => {
                   placeholder="https://github.com/user/repo or git@github.com:user/repo.git"
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
-                  disabled={isCloning}
+                  disabled={isCloning || isIndexing}
                 />
                 <small>Supports both HTTPS and SSH URLs for public repositories</small>
               </div>
@@ -352,7 +393,7 @@ const HomePage = () => {
                   placeholder="C:\projects\my-repo"
                   value={cloneDestination}
                   onChange={(e) => setCloneDestination(e.target.value)}
-                  disabled={isCloning}
+                  disabled={isCloning || isIndexing}
                 />
                 <small>Where to clone the repository (must be under C:\projects\)</small>
               </div>
@@ -366,7 +407,7 @@ const HomePage = () => {
                   placeholder="Auto-generated from URL if not provided"
                   value={cloneRepoId}
                   onChange={(e) => setCloneRepoId(e.target.value)}
-                  disabled={isCloning}
+                  disabled={isCloning || isIndexing}
                 />
                 <small>Unique identifier for this repository</small>
               </div>
@@ -380,7 +421,7 @@ const HomePage = () => {
                   placeholder="main"
                   value={cloneBranch}
                   onChange={(e) => setCloneBranch(e.target.value)}
-                  disabled={isCloning}
+                  disabled={isCloning || isIndexing}
                 />
                 <small>Leave empty to use the default branch</small>
               </div>
@@ -391,29 +432,32 @@ const HomePage = () => {
                 </div>
               )}
 
-              {cloneSuccess && (
-                <div className="alert alert-success">
-                  <span>{cloneSuccess}</span>
-                </div>
+              {progressEvents.length > 0 && (
+                <IndexingProgressPanel
+                  events={progressEvents}
+                  onProceed={handleProceed}
+                  onCancel={handleCancel}
+                  isPaused={isPaused}
+                />
               )}
 
-              <button
-                className="btn btn-success btn-lg"
-                onClick={handleCloneRepository}
-                disabled={isCloning || !githubUrl.trim() || !cloneDestination.trim()}
-              >
-                {isCloning ? (
-                  <>
-                    <div className="spinner"></div>
-                    Cloning Repository...
-                  </>
-                ) : (
-                  <>
-                    <FiGithub size={20} />
-                    Clone Repository
-                  </>
-                )}
-              </button>
+              {!isCloning && !isIndexing && progressEvents.length === 0 && (
+                <button
+                  className="btn btn-success btn-lg"
+                  onClick={handleCloneAndIndex}
+                  disabled={isCloning || isIndexing || !githubUrl.trim() || !cloneDestination.trim()}
+                >
+                  <FiGithub size={20} />
+                  Clone & Index Repository
+                </button>
+              )}
+
+              {isCloning && (
+                <div className="alert alert-info">
+                  <div className="spinner"></div>
+                  <span>Cloning repository from GitHub...</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -423,12 +467,12 @@ const HomePage = () => {
               <li>Choose <strong>Manual Path</strong> for existing local repositories</li>
               <li>Choose <strong>Clone from GitHub</strong> to clone public repos</li>
               <li>Fill in the required fields</li>
-              <li>Click the button to add the repository</li>
+              <li>Watch real-time progress as files are scanned, parsed, and indexed</li>
               <li>Select the repository to start exploring!</li>
             </ol>
             
             <div className="tip-box">
-              <strong>Tip:</strong> Make sure your repository is under C:\projects (Windows) or /projects (Unix) so Docker can access it.
+              <strong>Tip:</strong> The progress bar shows live updates for each stage: scanning, parsing, embedding, and graph building.
             </div>
           </div>
         </div>
