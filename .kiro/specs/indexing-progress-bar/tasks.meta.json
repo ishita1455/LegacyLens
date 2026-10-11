@@ -1,0 +1,195 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create progress event schemas": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739701736
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741640618
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741719486
+      }
+    ],
+    "2.1 Create indexing progress service module": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702132
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741731026
+      }
+    ],
+    "2.2 Implement scanning stage with language detection": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702273
+      }
+    ],
+    "2.3 Implement parsing stage with error tracking": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702386
+      }
+    ],
+    "2.4 Implement embedding stage": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702539
+      }
+    ],
+    "2.5 Implement graph building stage": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702828
+      }
+    ],
+    "2.6 Implement completion stage with summary": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703004
+      }
+    ],
+    "3. Checkpoint - Backend service layer complete": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703105
+      }
+    ],
+    "4.1 Create SSE streaming endpoint": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703211
+      }
+    ],
+    "4.2 Implement SSE stream generator": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703381
+      }
+    ],
+    "4.3 Add SSE response headers": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703504
+      }
+    ],
+    "5.1 Add openIndexingStream function to API service": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703630
+      }
+    ],
+    "6.1 Create IndexingProgressPanel component": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703768
+      }
+    ],
+    "6.2 Implement warning banner with user actions": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703870
+      }
+    ],
+    "6.3 Implement error state display": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703974
+      }
+    ],
+    "6.4 Implement completion summary display": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704096
+      }
+    ],
+    "6.5 Add skipped files and errors sections": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704190
+      }
+    ],
+    "7.1 Create IndexingProgressPanel CSS": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704289
+      }
+    ],
+    "8.1 Update RepositoryManager component state": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704387
+      }
+    ],
+    "8.2 Refactor handleIndex to use SSE streaming": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704480
+      }
+    ],
+    "8.3 Implement warning acknowledgement handlers": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704571
+      }
+    ],
+    "8.4 Replace result display with progress panel": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704839
+      }
+    ],
+    "9.1 Manual testing of all scenarios": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739704966
+      }
+    ],
+    "9.2 Ensure all tests pass": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739705070
+      }
+    ],
+    "1. Create backend data models and schemas": [
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741719586
+      }
+    ]
+  }
+}

@@ -39,12 +39,130 @@ from backend.schemas.repository import (
     RepositoryGraphSummary,
     RepositoryResponse,
 )
+from backend.schemas.git import GitHubCloneRequest, CloneResponse, CloneError
+from backend.services.git_service import GitService, GitCloneError
 
 router = APIRouter(prefix="/repositories", tags=["Repositories"])
 
 # In-memory status store: repository_id -> (IndexingStats, timestamp_str)
 # LIMITATION: Lost on process restart; not safe for multi-worker deployments.
 _STATUS_STORE: dict = {}
+
+
+# ---------------------------------------------------------------------------
+# Dependency injection
+# ---------------------------------------------------------------------------
+
+
+def get_git_service() -> GitService:
+    """Dependency injection for GitService."""
+    return GitService()
+
+
+# ---------------------------------------------------------------------------
+# GitHub clone endpoint
+# ---------------------------------------------------------------------------
+
+
+@router.post(
+    "/clone",
+    response_model=CloneResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Clone GitHub repository",
+    description=(
+        "Clone a GitHub repository to a local path. "
+        "Supports HTTPS and SSH URLs for public and private repositories. "
+        "Auto-generates a repository ID from the URL if not provided. "
+        "Creates a Repository node in Neo4j after a successful clone."
+    ),
+    responses={
+        409: {"description": "Repository already exists at destination", "model": CloneError},
+        422: {"description": "Invalid URL or path", "model": CloneError},
+        503: {"description": "Git operation failed (network, auth, etc.)", "model": CloneError},
+    },
+)
+def clone_github_repository(
+    body: GitHubCloneRequest,
+    git_service: GitService = Depends(get_git_service),
+    retriever: GraphRetriever = Depends(get_graph_retriever),
+) -> CloneResponse:
+    """Clone a GitHub repository and register it in the knowledge graph."""
+    # Auto-generate repository ID if not provided
+    repository_id = body.repository_id or git_service.generate_repository_id(body.github_url)
+
+    try:
+        local_path, file_count = git_service.clone_repository(
+            github_url=body.github_url,
+            destination_path=body.destination_path,
+            branch=body.branch,
+        )
+    except GitCloneError as exc:
+        if exc.error_type == "path_exists":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "error_type": exc.error_type,
+                    "detail": exc.detail,
+                    "suggestion": exc.suggestion,
+                },
+            )
+        elif exc.error_type == "invalid_path":
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail={
+                    "error_type": exc.error_type,
+                    "detail": exc.detail,
+                    "suggestion": exc.suggestion,
+                },
+            )
+        else:
+            # network, authentication, not_found, branch_not_found, git_error, unexpected
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error_type": exc.error_type,
+                    "detail": exc.detail,
+                    "suggestion": exc.suggestion,
+                },
+            )
+
+    # Create / update the Repository node in Neo4j with github_url and local_path
+    client = retriever._client
+    create_query = """
+    MERGE (r:Repository {id: $repository_id})
+    SET r.name = $name,
+        r.github_url = $github_url,
+        r.local_path = $local_path
+    RETURN r
+    """
+    try:
+        client.execute_query(create_query, {
+            "repository_id": repository_id,
+            "name": git_service.extract_repo_name(body.github_url),
+            "github_url": body.github_url,
+            "local_path": str(local_path),
+        })
+    except Exception as exc:
+        logger.error("Failed to create Neo4j node for repository '%s': %s", repository_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Repository cloned but failed to register in graph: {exc}",
+        ) from exc
+
+    logger.info(
+        "clone_github_repository: repository_id=%s cloned to %s (%d files)",
+        repository_id,
+        local_path,
+        file_count,
+    )
+
+    return CloneResponse(
+        message="Repository cloned successfully",
+        repository_id=repository_id,
+        local_path=str(local_path),
+        files_found=file_count,
+        indexing_triggered=False,
+    )
 
 
 # ---------------------------------------------------------------------------

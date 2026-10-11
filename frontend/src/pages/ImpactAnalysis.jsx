@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { FiGitMerge, FiArrowRight, FiFileText, FiAlertTriangle, FiLink, FiCode } from 'react-icons/fi';
+import { FiGitMerge, FiArrowRight, FiFileText, FiAlertTriangle, FiLink, FiCode, FiPlay } from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
 import { listEntities, analyzeChangeImpact } from '../services/api';
 import './ImpactAnalysis.css';
@@ -8,6 +8,8 @@ import './ImpactAnalysis.css';
 const ImpactAnalysis = () => {
   const { selectedRepositoryId } = useRepository();
   const [entities, setEntities] = useState([]);
+  const [selectedType, setSelectedType] = useState('');
+  const [filteredEntities, setFilteredEntities] = useState([]);
   const [targetEntity, setTargetEntity] = useState('');
   const [targetEntityName, setTargetEntityName] = useState('');
   const [analysisResult, setAnalysisResult] = useState(null);
@@ -15,9 +17,12 @@ const ImpactAnalysis = () => {
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [error, setError] = useState(null);
 
+  // Load all entities when repository changes
   useEffect(() => {
     if (!selectedRepositoryId) {
       setEntities([]);
+      setSelectedType('');
+      setFilteredEntities([]);
       setTargetEntity('');
       setAnalysisResult(null);
       return;
@@ -29,9 +34,13 @@ const ImpactAnalysis = () => {
         const response = await listEntities(selectedRepositoryId);
         const items = response.items || [];
         setEntities(items);
+        
+        // Auto-select first type if available
         if (items.length > 0) {
-          setTargetEntity(items[0].id);
-          setTargetEntityName(getEntityLabel(items[0]));
+          const types = [...new Set(items.map(e => e.entity_type))].sort();
+          if (types.length > 0) {
+            setSelectedType(types[0]);
+          }
         }
       } catch (err) {
         setError('Failed to load entities from the selected repository.');
@@ -42,57 +51,86 @@ const ImpactAnalysis = () => {
     loadEntities();
   }, [selectedRepositoryId]);
 
+  // Filter entities by selected type
   useEffect(() => {
-    if (!targetEntity || !selectedRepositoryId) {
-      setAnalysisResult(null);
+    if (!selectedType) {
+      setFilteredEntities([]);
+      setTargetEntity('');
       return;
     }
-    const analyze = async () => {
-      setLoadingAnalysis(true);
-      setError(null);
-      try {
-        const response = await analyzeChangeImpact(targetEntity, 3, 15, selectedRepositoryId);
-        const explanation = response.explanation || '';
-        const directCallers = response.context?.callers?.map(e => ({
-          name: e.name, file: e.file_path, id: e.id,
-        })) || [];
-        const callees = response.context?.callees?.map(e => ({
-          name: e.name, file: e.file_path, id: e.id,
-        })) || [];
-        const related = response.context?.related?.map(e => ({
-          name: e.name, file: e.file_path, id: e.id,
-        })) || [];
-        const affectedFiles = [...new Set([
-          ...directCallers.map(c => c.file),
-          ...callees.map(c => c.file),
-          ...related.map(r => r.file),
-        ].filter(Boolean))];
-
-        setAnalysisResult({ explanation, directCallers, callees, related, affectedFiles });
-      } catch (err) {
-        setError('Failed to analyze change impact. ' + (err.response?.data?.detail || err.message));
-        setAnalysisResult(null);
-      } finally {
-        setLoadingAnalysis(false);
-      }
-    };
-    analyze();
-  }, [targetEntity, selectedRepositoryId]);
+    
+    const filtered = entities.filter(e => e.entity_type === selectedType);
+    setFilteredEntities(filtered);
+    
+    // Auto-select first entity of this type
+    if (filtered.length > 0) {
+      setTargetEntity(filtered[0].id);
+      setTargetEntityName(getEntityLabel(filtered[0]));
+    } else {
+      setTargetEntity('');
+      setTargetEntityName('');
+    }
+  }, [selectedType, entities]);
 
   const getEntityLabel = (entity) => {
     const name = entity.name || 'Unknown';
     const file = entity.file_path ? entity.file_path.split('/').pop() : '';
-    return file ? `${file} ? ${name}` : name;
+    return file ? `${file} - ${name}` : name;
+  };
+
+  const handleTypeChange = (e) => {
+    setSelectedType(e.target.value);
+    setAnalysisResult(null); // Clear previous results
   };
 
   const handleEntityChange = (e) => {
     const id = e.target.value;
     setTargetEntity(id);
-    const entity = entities.find(en => en.id === id);
+    const entity = filteredEntities.find(en => en.id === id);
     if (entity) setTargetEntityName(getEntityLabel(entity));
+    setAnalysisResult(null); // Clear previous results
+  };
+
+  const handleAnalyze = async () => {
+    if (!targetEntity || !selectedRepositoryId) {
+      setError('Please select an entity to analyze');
+      return;
+    }
+
+    setLoadingAnalysis(true);
+    setError(null);
+    
+    try {
+      const response = await analyzeChangeImpact(targetEntity, 3, 15, selectedRepositoryId);
+      const explanation = response.explanation || '';
+      const directCallers = (response.context?.callers ?? []).map(e => ({
+        name: e.name, file: e.file_path, id: e.id,
+      }));
+      const callees = (response.context?.callees ?? []).map(e => ({
+        name: e.name, file: e.file_path, id: e.id,
+      }));
+      const related = (response.context?.related ?? []).map(e => ({
+        name: e.name, file: e.file_path, id: e.id,
+      }));
+      const affectedFiles = [...new Set([
+        ...directCallers.map(c => c.file),
+        ...callees.map(c => c.file),
+        ...related.map(r => r.file),
+      ].filter(Boolean))];
+
+      setAnalysisResult({ explanation, directCallers, callees, related, affectedFiles });
+    } catch (err) {
+      setError('Failed to analyze change impact. ' + (err.response?.data?.detail || err.message));
+      setAnalysisResult(null);
+    } finally {
+      setLoadingAnalysis(false);
+    }
   };
 
   const cleanFilePath = (path) => path ? path.replace(/^\/projects\/[^\/]+\//, '') : path;
+
+  // Get unique entity types for the dropdown
+  const entityTypes = [...new Set(entities.map(e => e.entity_type))].sort();
 
   const EntityRow = ({ item }) => (
     <div className="entity-row">
@@ -131,22 +169,58 @@ const ImpactAnalysis = () => {
       </div>
 
       <div className="entity-selector-bar">
-        <label className="selector-label">Analyze entity:</label>
-        {loadingEntities ? (
-          <span className="selector-loading">Loading entities...</span>
-        ) : (
+        <div className="selector-group">
+          <label className="selector-label">1. Entity Type:</label>
+          {loadingEntities ? (
+            <span className="selector-loading">Loading...</span>
+          ) : (
+            <select
+              className="entity-select type-select"
+              value={selectedType}
+              onChange={handleTypeChange}
+              disabled={loadingEntities || entityTypes.length === 0}
+            >
+              {entityTypes.length === 0 && <option value="">No entities - index repository first</option>}
+              {entityTypes.map(type => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        <div className="selector-group">
+          <label className="selector-label">2. Select Entity:</label>
           <select
-            className="entity-select"
+            className="entity-select entity-select"
             value={targetEntity}
             onChange={handleEntityChange}
-            disabled={loadingEntities || entities.length === 0}
+            disabled={loadingEntities || filteredEntities.length === 0 || !selectedType}
           >
-            {entities.length === 0 && <option value="">No entities available — index the repository first</option>}
-            {entities.map(entity => (
+            {filteredEntities.length === 0 && selectedType && <option value="">No {selectedType} entities found</option>}
+            {filteredEntities.length === 0 && !selectedType && <option value="">Select a type first</option>}
+            {filteredEntities.map(entity => (
               <option key={entity.id} value={entity.id}>{getEntityLabel(entity)}</option>
             ))}
           </select>
-        )}
+        </div>
+
+        <button 
+          className="btn-analyze"
+          onClick={handleAnalyze}
+          disabled={!targetEntity || loadingAnalysis}
+        >
+          {loadingAnalysis ? (
+            <>
+              <div className="spinner-small"></div>
+              Analyzing...
+            </>
+          ) : (
+            <>
+              <FiPlay size={16} />
+              Analyze Impact
+            </>
+          )}
+        </button>
       </div>
 
       {error && <div className="impact-error">{error}</div>}
@@ -205,7 +279,7 @@ const ImpactAnalysis = () => {
               badge="DIRECT IMPACT"
               badgeClass="badge-red"
               items={analysisResult.directCallers}
-              emptyMessage="No direct callers found — this entity may be a leaf node."
+              emptyMessage="No direct callers found - this entity may be a leaf node."
             />
             <SectionCard
               icon={FiLink}
@@ -251,7 +325,7 @@ const ImpactAnalysis = () => {
       {!loadingAnalysis && !loadingEntities && !analysisResult && !error && selectedRepositoryId && (
         <div className="impact-empty-state">
           <FiGitMerge size={48} opacity={0.3} />
-          <p>Select an entity above to analyze its change impact</p>
+          <p>Select an entity above and click "Analyze Impact" to see the results</p>
         </div>
       )}
     </div>

@@ -252,3 +252,23 @@ class TestExplanationServicePromptBuilding:
         call_args = hybrid_retriever.search.call_args
         search_query = call_args[1].get("query") or call_args[0][0]
         assert "calculate_tax" in search_query
+
+
+class TestExplanationServiceContext:
+    def test_context_field_populated_with_graph_context(self):
+        """Test that the context field stores the CodeContext from graph retrieval."""
+        entity = _make_entity(name="test_function")
+        ctx = _make_context(entity)
+        svc = _make_service(graph_context=ctx)
+        result = svc.explain("e1")
+        
+        assert result.context is not None
+        assert result.context == ctx
+        assert result.context.entity == entity
+
+    def test_context_field_none_when_graph_fails(self):
+        """Test that context is None when graph retrieval fails."""
+        svc = _make_service(graph_raises=ConnectionError("Neo4j down"))
+        result = svc.explain("e1")
+        
+        assert result.context is None

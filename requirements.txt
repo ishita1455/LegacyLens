@@ -11,3 +11,4 @@ tree-sitter-typescript==0.23.2
 neo4j==5.28.1
 qdrant-client==1.9.2
 openai==1.59.9
+GitPython==3.1.40

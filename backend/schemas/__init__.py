@@ -6,6 +6,7 @@ from backend.schemas.retrieval import SearchResultResponse, SearchResultListResp
 from backend.schemas.semantic import SemanticSearchListResponse, SemanticSearchResultResponse
 from backend.schemas.common import HealthResponse, Neo4jHealthResponse
 from backend.schemas.indexing import IndexRequest, IndexResponse, IndexStatistics, IndexStatusResponse
+from backend.schemas.git import GitHubCloneRequest, CloneResponse, CloneError
 
 __all__ = [
     "HealthResponse",
@@ -25,4 +26,7 @@ __all__ = [
     "IndexResponse",
     "IndexStatistics",
     "IndexStatusResponse",
+    "GitHubCloneRequest",
+    "CloneResponse",
+    "CloneError",
 ]

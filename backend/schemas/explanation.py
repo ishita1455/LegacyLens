@@ -86,6 +86,32 @@ class SourceReferenceResponse(BaseModel):
         )
 
 
+class EntitySummary(BaseModel):
+    """Summary of a graph entity (caller, callee, or related entity)."""
+
+    id: str = Field(..., description="Entity ID in Neo4j.")
+    name: str = Field(..., description="Entity name (e.g., function/class name).")
+    label: str = Field(..., description="Neo4j label (Function, Method, Class, etc.).")
+    file_path: Optional[str] = Field(None, description="Source file path.")
+
+
+class CodeContextPayload(BaseModel):
+    """Code context for the explained entity."""
+
+    callers: List[EntitySummary] = Field(
+        default_factory=list,
+        description="Functions/methods that call this entity.",
+    )
+    callees: List[EntitySummary] = Field(
+        default_factory=list,
+        description="Functions/methods called by this entity.",
+    )
+    related: List[EntitySummary] = Field(
+        default_factory=list,
+        description="Related entities (e.g., same class, imports).",
+    )
+
+
 class ExplanationResponse(BaseModel):
     """Structured explanation response from POST /explain/{entity_id}."""
 
@@ -103,10 +129,47 @@ class ExplanationResponse(BaseModel):
         ...,
         description="True when at least one evidence item was found.",
     )
+    context: Optional[CodeContextPayload] = Field(
+        None,
+        description="Code context with callers, callees, and related entities.",
+    )
 
     @classmethod
     def from_explanation_result(cls, result: object) -> "ExplanationResponse":
         """Build from an ExplanationResult dataclass."""
+        # Map CodeContext to CodeContextPayload if present
+        context_payload = None
+        if result.context is not None:
+            context_payload = CodeContextPayload(
+                callers=[
+                    EntitySummary(
+                        id=entity.id,
+                        name=entity.properties.get("name", ""),
+                        label=entity.label,
+                        file_path=entity.properties.get("file_path"),
+                    )
+                    for entity in result.context.callers
+                ],
+                callees=[
+                    EntitySummary(
+                        id=entity.id,
+                        name=entity.properties.get("name", ""),
+                        label=entity.label,
+                        file_path=entity.properties.get("file_path"),
+                    )
+                    for entity in result.context.callees
+                ],
+                related=[
+                    EntitySummary(
+                        id=entity.id,
+                        name=entity.properties.get("name", ""),
+                        label=entity.label,
+                        file_path=entity.properties.get("file_path"),
+                    )
+                    for entity in result.context.related_entities
+                ],
+            )
+        
         return cls(
             entity_id=result.entity_id,
             entity_name=result.entity_name,
@@ -119,4 +182,5 @@ class ExplanationResponse(BaseModel):
             ],
             model=result.model,
             grounded=result.grounded,
+            context=context_payload,
         )

@@ -46,6 +46,7 @@ class ExplanationResult:
     sources: List[SourceReference] = field(default_factory=list)
     model: str = ""
     grounded: bool = True
+    context: Optional[CodeContext] = None
 
 
 class ExplanationService:
@@ -194,6 +195,7 @@ class ExplanationService:
             sources=sources,
             model=self._llm._config.model,
             grounded=grounded,
+            context=graph_context,
         )
 
     def extract_business_rules(

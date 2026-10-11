@@ -1,4 +1,4 @@
-.homepage {
+﻿.homepage {
   min-height: 100vh;
   background: linear-gradient(135deg, #1a1d29 0%, #2d3548 100%);
   padding: 2rem;
@@ -343,4 +343,43 @@
   padding: 1rem;
   color: #fc8181;
   text-align: center;
+}
+
+/* Tab selector */
+.tab-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #4a5568;
+  padding-bottom: 0;
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #a0aec0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: -2px;
+}
+
+.tab-button:hover {
+  color: #e2e8f0;
+  background: rgba(66, 153, 225, 0.1);
+}
+
+.tab-button.active {
+  color: #4299e1;
+  border-bottom-color: #4299e1;
+}
+
+.tab-button svg {
+  flex-shrink: 0;
 }

@@ -1,4 +1,4 @@
-import axios from 'axios';
+﻿import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
@@ -45,6 +45,15 @@ export const getRepositoryFiles = async (repositoryId) => {
   return response.data;
 };
 
+export const cloneGitHubRepository = async (githubUrl, destinationPath, repositoryId = null, branch = null) => {
+  const response = await apiClient.post('/repositories/clone', {
+    github_url: githubUrl,
+    destination_path: destinationPath,
+    repository_id: repositoryId,
+    branch: branch,
+  });
+  return response.data;
+};
 export const indexRepository = async (repositoryId, repositoryPath, name = '', description = '') => {
   // First, try to create the repository (ignore error if it already exists)
   try {
@@ -175,3 +184,4 @@ export const analyzeChangeImpact = async (entityId, depth = 3, limit = 15, repos
 };
 
 export default apiClient;
+

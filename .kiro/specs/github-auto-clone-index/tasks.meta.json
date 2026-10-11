@@ -1,0 +1,254 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create Git service module with validation utilities": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739701721
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740610889
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740827380
+      }
+    ],
+    "2.1 Add clone_repository method to GitService": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702137
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740838959
+      },
+      {
+        "executionId": "ea30e91b-8ba9-4da5-9169-3fe673752f58",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741101829
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741640342
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741719899
+      }
+    ],
+    "2.2 Implement comprehensive error handling for clone operations": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702313
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741720655
+      }
+    ],
+    "3.1 Create schemas for Git operations": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702445
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740612891
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740827882
+      }
+    ],
+    "3.2 Add POST /repositories/clone endpoint": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702664
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741720838
+      }
+    ],
+    "4. Checkpoint - Ensure all backend tests pass": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739702894
+      },
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741730606
+      }
+    ],
+    "5.1 Add cloneGitHubRepository API function": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703034
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742291678
+      }
+    ],
+    "6.1 Add GitHub clone tab to RepositoryManager": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703139
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742292556
+      }
+    ],
+    "6.2 Create GitHub clone form UI": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703291
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742293661
+      }
+    ],
+    "6.3 Implement clone operation handler": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703426
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742294505
+      }
+    ],
+    "6.4 Add success and error feedback UI": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703538
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742295544
+      }
+    ],
+    "7.1 Create styles for tab selector and clone form": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703653
+      },
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742296595
+      }
+    ],
+    "8.1 Add GitPython to project dependencies": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703791
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740613209
+      },
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740828658
+      }
+    ],
+    "9.1 End-to-end manual testing": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703894
+      }
+    ],
+    "9.2 Ensure all tests pass": [
+      {
+        "executionId": "84179849-4e5d-40b4-9a60-8d41516d1f35",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791739703998
+      }
+    ],
+    "1. Set up backend infrastructure for Git operations": [
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740827460
+      }
+    ],
+    "8. Add Python dependencies": [
+      {
+        "executionId": "392b7a36-d2a8-4b7d-b7f6-d72491304eef",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791740828700
+      }
+    ],
+    "2. Implement Git clone functionality": [
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741720704
+      }
+    ],
+    "3. Create backend API schemas and endpoints": [
+      {
+        "executionId": "de94925c-c817-495a-985e-7183378e0d00",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791741720906
+      }
+    ],
+    "5. Implement frontend API client integration": [
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742291719
+      }
+    ],
+    "6. Build GitHub clone UI components": [
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742295582
+      }
+    ],
+    "7. Add styling for GitHub clone UI": [
+      {
+        "executionId": "68f752fc-dd75-4d87-86c7-fff66048b886",
+        "chatSessionId": "sess_2861ad09-9f47-4c38-9d4e-19dca002e9f5",
+        "timestamp": 1791742296650
+      }
+    ]
+  }
+}
