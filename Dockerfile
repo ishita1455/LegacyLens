@@ -1,4 +1,7 @@
+FROM ghcr.io/astral-sh/uv:0.12.23 AS uv
 FROM python:3.10-slim
+
+COPY --from=uv /uv /uvx /bin/
 
 WORKDIR /app
 
@@ -12,8 +15,8 @@ RUN apt-get update && apt-get install -y \
 # Copy requirements
 COPY requirements.txt .
 
-# Install Python dependencies
-RUN uv pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies with uv
+RUN uv pip install --system --no-cache -r requirements.txt
 
 # Copy application code
 COPY . .

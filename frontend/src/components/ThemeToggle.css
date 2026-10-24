@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Theme toggle
+   ========================================================================== */
+
+.theme-toggle {
+  background: var(--glass-soft);
+}
+
+.theme-toggle svg {
+  transition:
+    transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.theme-toggle:hover:not(:disabled) svg {
+  transform: rotate(-16deg);
+}

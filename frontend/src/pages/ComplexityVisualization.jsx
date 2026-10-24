@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiAlertCircle, FiDownload } from 'react-icons/fi';
+import { FiAlertCircle, FiDownload, FiActivity } from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
 import apiClient from '../services/api';
 import './ComplexityVisualization.css';
@@ -19,27 +19,27 @@ const ComplexityVisualization = () => {
   const fetchComplexityData = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
       // Get all entities for the repository
       const response = await apiClient.get('/graph/entities', {
-        params: selectedRepositoryId ? { repository_id: selectedRepositoryId } : {}
+        params: selectedRepositoryId ? { repository_id: selectedRepositoryId } : {},
       });
-      
+
       const entities = response.data.items || [];
-      
+
       // Calculate complexity for functions and methods
       const complexItems = entities
-        .filter(e => e.entity_type === 'function' || e.entity_type === 'method')
-        .map(entity => {
+        .filter((e) => e.entity_type === 'function' || e.entity_type === 'method')
+        .map((entity) => {
           // Simple complexity based on available data
           const callsCount = entity.calls?.length || 0;
           const paramsCount = entity.parameters?.length || 0;
           const linesCount = entity.end_line - entity.start_line + 1 || 0;
-          
+
           // Weighted complexity score
-          const complexity = (callsCount * 2) + paramsCount + Math.floor(linesCount / 10);
-          
+          const complexity = callsCount * 2 + paramsCount + Math.floor(linesCount / 10);
+
           return {
             name: entity.name,
             file_path: entity.file_path,
@@ -47,12 +47,12 @@ const ComplexityVisualization = () => {
             loc: linesCount,
             calls: callsCount,
             params: paramsCount,
-            complexity
+            complexity,
           };
         })
         .sort((a, b) => b.complexity - a.complexity)
         .slice(0, 50);
-      
+
       setComplexityData(complexItems);
     } catch (err) {
       console.error('Complexity fetch error:', err);
@@ -63,14 +63,14 @@ const ComplexityVisualization = () => {
   };
 
   const getComplexityColor = (complexity) => {
-    if (complexity >= 20) return '#f56565'; // High - Red
-    if (complexity >= 10) return '#ed8936'; // Medium - Orange
-    if (complexity >= 5) return '#f7c948';  // Low-Medium - Yellow
-    return '#48bb78'; // Low - Green
+    if (complexity >= 20) return 'var(--level-very-high)'; // Very high
+    if (complexity >= 10) return 'var(--level-high)'; // High
+    if (complexity >= 5) return 'var(--level-medium)'; // Medium
+    return 'var(--level-low)'; // Low
   };
 
   const getComplexityLabel = (complexity) => {
-    if (complexity >= 20) return 'Very High';
+    if (complexity >= 20) return 'Very high';
     if (complexity >= 10) return 'High';
     if (complexity >= 5) return 'Medium';
     return 'Low';
@@ -81,104 +81,119 @@ const ComplexityVisualization = () => {
     window.open(url, '_blank');
   };
 
+  const legend = [
+    { color: 'var(--level-low)', label: 'Low', range: '0–4' },
+    { color: 'var(--level-medium)', label: 'Medium', range: '5–9' },
+    { color: 'var(--level-high)', label: 'High', range: '10–19' },
+    { color: 'var(--level-very-high)', label: 'Very high', range: '20+' },
+  ];
+
   return (
     <div className="complexity-visualization">
-      <div className="page-header">
-        <h1 className="page-title">Complexity Heat Map</h1>
+      <header className="page-header">
+        <div className="page-heading">
+          <span className="eyebrow">
+            <FiActivity size={13} />
+            Maintainability
+          </span>
+          <h1 className="page-title">Complexity heat map</h1>
+          <p className="page-subtitle">
+            The functions and methods most likely to resist change, ranked by a weighted score of
+            calls, parameters, and length.
+          </p>
+        </div>
+
         <div className="export-buttons">
-          <button className="btn btn-secondary" onClick={() => downloadCSV('dependencies')}>
-            <FiDownload size={16} />
-            Export Dependencies CSV
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadCSV('dependencies')}>
+            <FiDownload size={15} />
+            Dependencies CSV
           </button>
-          <button className="btn btn-secondary" onClick={() => downloadCSV('complexity')}>
-            <FiDownload size={16} />
-            Export Complexity CSV
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadCSV('complexity')}>
+            <FiDownload size={15} />
+            Complexity CSV
           </button>
         </div>
-      </div>
+      </header>
 
-      {loading && <div className="loading">Loading complexity data...</div>}
-      
+      {loading && <div className="loading-message">Loading complexity data…</div>}
+
       {error && (
-        <div className="error-message">
-          <FiAlertCircle size={24} />
+        <div className="alert alert-error" role="alert">
+          <FiAlertCircle size={18} />
           <span>{error}</span>
         </div>
       )}
 
       {!loading && !error && complexityData.length === 0 && (
-        <div className="no-data">
-          {selectedRepositoryId 
-            ? 'No functions or methods found in this repository.'
-            : 'Please select a repository to view complexity data.'}
+        <div className="data-empty">
+          <FiActivity size={28} />
+          <strong>No complexity data</strong>
+          <span>
+            {selectedRepositoryId
+              ? 'No functions or methods found in this repository.'
+              : 'Please select a repository to view complexity data.'}
+          </span>
         </div>
       )}
 
       {!loading && !error && complexityData.length > 0 && (
         <>
-          <div className="legend">
-            <span className="legend-label">Complexity:</span>
-            <div className="legend-item">
-              <div className="legend-color" style={{ background: '#48bb78' }}></div>
-              <span>Low (0-4)</span>
+          <div className="complexity-toolbar">
+            <div className="legend glass-soft">
+              <span className="legend-label">Complexity</span>
+              {legend.map((item) => (
+                <span key={item.label} className="legend-item">
+                  <span className="legend-color" style={{ background: item.color }} />
+                  {item.label} <span className="legend-range">{item.range}</span>
+                </span>
+              ))}
             </div>
-            <div className="legend-item">
-              <div className="legend-color" style={{ background: '#f7c948' }}></div>
-              <span>Medium (5-9)</span>
-            </div>
-            <div className="legend-item">
-              <div className="legend-color" style={{ background: '#ed8936' }}></div>
-              <span>High (10-19)</span>
-            </div>
-            <div className="legend-item">
-              <div className="legend-color" style={{ background: '#f56565' }}></div>
-              <span>Very High (20+)</span>
-            </div>
+            <span className="count-pill">{complexityData.length} functions</span>
           </div>
 
           <div className="heat-map-grid">
-            {complexityData.map((item, idx) => (
-              <div
-                key={idx}
-                className="heat-map-cell"
-                style={{
-                  background: `linear-gradient(135deg, ${getComplexityColor(item.complexity)}33, ${getComplexityColor(item.complexity)}66)`,
-                  borderColor: getComplexityColor(item.complexity),
-                }}
-              >
-                <div className="cell-header">
-                  <span className="cell-name">{item.name}</span>
-                  <span 
-                    className="cell-complexity"
-                    style={{ color: getComplexityColor(item.complexity) }}
-                  >
-                    {item.complexity}
-                  </span>
-                </div>
-                <div className="cell-type">{item.type}</div>
-                <div className="cell-file">{item.file_path}</div>
-                <div className="cell-metrics">
-                  <span className="metric">
-                    <span className="metric-label">LOC:</span>
-                    <span className="metric-value">{item.loc}</span>
-                  </span>
-                  <span className="metric">
-                    <span className="metric-label">Calls:</span>
-                    <span className="metric-value">{item.calls}</span>
-                  </span>
-                  <span className="metric">
-                    <span className="metric-label">Params:</span>
-                    <span className="metric-value">{item.params}</span>
-                  </span>
-                </div>
-                <div 
-                  className="complexity-badge"
-                  style={{ background: getComplexityColor(item.complexity) }}
+            {complexityData.map((item, idx) => {
+              const color = getComplexityColor(item.complexity);
+              return (
+                <article
+                  key={idx}
+                  className="heat-map-cell glass"
+                  title={item.file_path}
+                  style={{
+                    '--level-color': color,
+                    '--level-tint': `color-mix(in srgb, ${color} 9%, transparent)`,
+                    '--level-tint-strong': `color-mix(in srgb, ${color} 19%, transparent)`,
+                  }}
                 >
-                  {getComplexityLabel(item.complexity)} Complexity
-                </div>
-              </div>
-            ))}
+                  <div className="cell-header">
+                    <span className="cell-name" title={item.name}>
+                      {item.name}
+                    </span>
+                    <span className="cell-complexity">{item.complexity}</span>
+                  </div>
+
+                  <span className="cell-type">{item.type}</span>
+                  <div className="cell-file">{item.file_path}</div>
+
+                  <div className="cell-metrics">
+                    <span className="metric">
+                      <span className="metric-label">LOC</span>
+                      <span className="metric-value">{item.loc}</span>
+                    </span>
+                    <span className="metric">
+                      <span className="metric-label">Calls</span>
+                      <span className="metric-value">{item.calls}</span>
+                    </span>
+                    <span className="metric">
+                      <span className="metric-label">Params</span>
+                      <span className="metric-value">{item.params}</span>
+                    </span>
+                  </div>
+
+                  <span className="complexity-badge">{getComplexityLabel(item.complexity)} complexity</span>
+                </article>
+              );
+            })}
           </div>
         </>
       )}

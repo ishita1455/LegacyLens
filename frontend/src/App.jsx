@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { RepositoryProvider, useRepository } from './contexts/RepositoryContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import Dashboard from './pages/Dashboard';
@@ -13,12 +14,23 @@ import './App.css';
 
 // Protected route that requires a repository to be selected
 const ProtectedRoute = ({ children }) => {
-  const { selectedRepositoryId } = useRepository();
-  
+  const { selectedRepositoryId, loading } = useRepository();
+
+  // Wait for the repository list to load before deciding to redirect, otherwise
+  // a direct visit to a protected route bounces to the landing page on refresh.
+  if (loading) {
+    return (
+      <div className="route-loading" role="status" aria-live="polite">
+        <span className="spinner spinner-dark" aria-hidden="true" />
+        <span>Loading workspace…</span>
+      </div>
+    );
+  }
+
   if (!selectedRepositoryId) {
     return <Navigate to="/" replace />;
   }
-  
+
   return children;
 };
 
@@ -92,11 +104,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <Router>
-      <RepositoryProvider>
-        <AppRoutes />
-      </RepositoryProvider>
-    </Router>
+    <ThemeProvider>
+      <Router>
+        <RepositoryProvider>
+          <AppRoutes />
+        </RepositoryProvider>
+      </Router>
+    </ThemeProvider>
   );
 }
 

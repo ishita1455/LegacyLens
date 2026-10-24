@@ -1,0 +1,37 @@
+# Credentials and local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Repository metadata and local tooling
+.git
+.gitignore
+.dockerignore
+.aws
+.ssh
+.vscode
+.idea
+
+# Private key and certificate material
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Python and frontend build artifacts
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/node_modules/
+**/dist/
+**/build/
+**/.pytest_cache/
+
+# Local data and logs
+data/repositories/
+data/chunks/
+data/evaluation/
+**/*.log
+!.env.example

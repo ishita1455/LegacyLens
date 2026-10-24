@@ -1,5 +1,18 @@
 import { useState, useEffect } from 'react';
-import { FiCode, FiGitBranch, FiDatabase, FiFilter, FiCpu, FiCheckCircle } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import {
+  FiCode,
+  FiGitBranch,
+  FiDatabase,
+  FiFilter,
+  FiCpu,
+  FiCheckCircle,
+  FiFile,
+  FiLayers,
+  FiActivity,
+  FiArrowRight,
+  FiGrid,
+} from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
 import apiClient from '../services/api';
 import './Dashboard.css';
@@ -24,21 +37,21 @@ const Dashboard = () => {
     try {
       // Fetch entities for the selected repository
       const response = await apiClient.get('/graph/entities', {
-        params: selectedRepositoryId ? { repository_id: selectedRepositoryId } : {}
+        params: selectedRepositoryId ? { repository_id: selectedRepositoryId } : {},
       });
-      
+
       const entities = response.data.items || [];
-      
+
       // Calculate statistics
       const fileSet = new Set();
       const languageSet = new Set();
       let classCount = 0;
       let functionCount = 0;
-      
-      entities.forEach(entity => {
+
+      entities.forEach((entity) => {
         if (entity.file_path) {
           fileSet.add(entity.file_path);
-          
+
           // Detect language from file extension
           if (entity.file_path.endsWith('.py')) languageSet.add('Python');
           else if (entity.file_path.endsWith('.java')) languageSet.add('Java');
@@ -47,11 +60,11 @@ const Dashboard = () => {
           else if (entity.file_path.endsWith('.cpp') || entity.file_path.endsWith('.cc')) languageSet.add('C++');
           else if (entity.file_path.endsWith('.c') || entity.file_path.endsWith('.h')) languageSet.add('C');
         }
-        
+
         if (entity.entity_type === 'class') classCount++;
         if (entity.entity_type === 'function' || entity.entity_type === 'method') functionCount++;
       });
-      
+
       setStats({
         languages: languageSet.size > 0 ? Array.from(languageSet).join(', ') : 'N/A',
         totalFiles: fileSet.size,
@@ -73,93 +86,129 @@ const Dashboard = () => {
     }
   };
 
+  const statCards = [
+    { label: 'Languages', value: stats.languages, icon: FiCode, tone: 'primary' },
+    { label: 'Total files', value: stats.totalFiles, icon: FiFile, tone: 'ink' },
+    { label: 'Classes', value: stats.classes, icon: FiLayers, tone: 'ink' },
+    { label: 'Functions', value: stats.functions, icon: FiActivity, tone: 'ink' },
+    { label: 'Entities', value: stats.graphEdges, icon: FiGitBranch, tone: 'success' },
+  ];
+
   const architectureSteps = [
-    { icon: FiCode, label: 'Source Code', color: '#4299e1' },
-    { icon: FiGitBranch, label: 'AST Analysis', color: '#9f7aea' },
-    { icon: FiDatabase, label: 'Graph + VectorDB', color: '#48bb78' },
-    { icon: FiFilter, label: 'Hybrid Retrieval', color: '#4299e1' },
-    { icon: FiCpu, label: 'LLM Engine', color: '#9f7aea' },
-    { icon: FiCheckCircle, label: 'Grounded Explanation', color: '#48bb78' },
+    { icon: FiCode, label: 'Source code', detail: 'Repository', tone: 'ink' },
+    { icon: FiGitBranch, label: 'AST analysis', detail: 'Structure', tone: 'primary' },
+    { icon: FiDatabase, label: 'Graph + vectors', detail: 'Grounding', tone: 'success' },
+    { icon: FiFilter, label: 'Hybrid retrieval', detail: 'Context', tone: 'primary' },
+    { icon: FiCpu, label: 'LLM engine', detail: 'Reasoning', tone: 'ink' },
+    { icon: FiCheckCircle, label: 'Grounded answer', detail: 'Evidence', tone: 'success' },
   ];
 
   return (
     <div className="dashboard">
-      <h1 className="dashboard-title">System Overview</h1>
-
-      {loading && <div className="loading-message">Loading statistics...</div>}
-
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-label">LANGUAGES</div>
-          <div className="stat-value">{stats.languages}</div>
+      <header className="page-header">
+        <div className="page-heading">
+          <span className="eyebrow">
+            <FiGrid size={13} />
+            Workspace overview
+          </span>
+          <h1 className="page-title">System overview</h1>
+          <p className="page-subtitle">
+            A live snapshot of the selected repository, its extracted structure, and the grounding
+            pipeline behind every answer.
+          </p>
         </div>
 
-        <div className="stat-card">
-          <div className="stat-label">TOTAL FILES</div>
-          <div className="stat-value">{stats.totalFiles}</div>
+        <div className="dashboard-repo-pill">
+          <span className="status-dot" aria-hidden="true" />
+          <span>{selectedRepositoryId || 'No repository'}</span>
         </div>
+      </header>
 
-        <div className="stat-card">
-          <div className="stat-label">CLASSES</div>
-          <div className="stat-value">{stats.classes}</div>
-        </div>
+      {loading && <div className="loading-message">Loading statistics…</div>}
 
-        <div className="stat-card">
-          <div className="stat-label">FUNCTIONS</div>
-          <div className="stat-value">{stats.functions}</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-label">ENTITIES</div>
-          <div className="stat-value">{stats.graphEdges}</div>
-        </div>
-      </div>
-
-      <div className="architecture-section">
-        <h2 className="section-title">Architecture & Data Grounding Flow</h2>
-        <div className="architecture-flow">
-          {architectureSteps.map((step, index) => (
-            <div key={index} className="flow-step">
-              <div className="flow-icon-wrapper" style={{ backgroundColor: `${step.color}20`, border: `2px solid ${step.color}` }}>
-                <step.icon style={{ color: step.color }} size={32} />
+      <section className="stats-grid" aria-label="Repository statistics" aria-busy={loading}>
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <article key={card.label} className={`stat-card glass tone-${card.tone}`}>
+              <div className="stat-top">
+                <span className="stat-label">{card.label}</span>
+                <span className="stat-icon" aria-hidden="true">
+                  <Icon size={17} />
+                </span>
               </div>
-              <div className="flow-label">{step.label}</div>
-              {index < architectureSteps.length - 1 && <div className="flow-arrow">→</div>}
-            </div>
-          ))}
+              <span className="stat-value">{card.value}</span>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="architecture-section glass">
+        <div className="architecture-head">
+          <div>
+            <span className="panel-kicker">Grounding pipeline</span>
+            <h2 className="section-title">Architecture &amp; data flow</h2>
+          </div>
+          <span className="badge badge-success">
+            <span className="status-dot" aria-hidden="true" />
+            Grounded
+          </span>
         </div>
-      </div>
+
+        <div className="architecture-flow">
+          {architectureSteps.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <div key={step.label} className={`flow-step tone-${step.tone}`}>
+                <span className="flow-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="flow-icon-wrapper" aria-hidden="true">
+                  <Icon size={21} />
+                </span>
+                <span className="flow-label">{step.label}</span>
+                <span className="flow-detail">{step.detail}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {stats.totalFiles === 0 && !loading && (
-        <div className="insights-section">
-          <h2 className="section-title">Get Started</h2>
-          <div className="insights-card">
-            <p>
-              👋 Welcome to <strong>LegacyLens</strong>! To get started:
-            </p>
-            <ol style={{ marginTop: '1rem', marginLeft: '1.5rem' }}>
-              <li>Go to <strong>Repository Manager</strong> in the sidebar</li>
-              <li>Enter a repository ID (e.g., "SketchFill")</li>
-              <li>Enter the path: <code>C:\projects\SketchFill</code></li>
-              <li>Click <strong>Index Repository</strong> to analyze your code</li>
-              <li>Return here to see statistics and explore your codebase!</li>
-            </ol>
+        <section className="insights-section glass">
+          <div className="insights-icon" aria-hidden="true">
+            <FiLayers size={24} />
           </div>
-        </div>
+          <div className="insights-copy">
+            <span className="panel-kicker">Get started</span>
+            <h2 className="section-title">Index your first repository</h2>
+            <p>
+              Add a local path or clone from GitHub, then watch LegacyLens scan, parse, embed, and
+              build the knowledge graph that grounds every explanation.
+            </p>
+            <Link to="/" className="btn btn-primary btn-sm">
+              Add a repository
+              <FiArrowRight size={15} />
+            </Link>
+          </div>
+        </section>
       )}
 
       {stats.totalFiles > 0 && (
-        <div className="insights-section">
-          <h2 className="section-title">Legacy Code Insights Summary</h2>
-          <div className="insights-card">
+        <section className="insights-section glass">
+          <div className="insights-icon" aria-hidden="true">
+            <FiCheckCircle size={24} />
+          </div>
+          <div className="insights-copy">
+            <span className="panel-kicker">Summary</span>
+            <h2 className="section-title">Legacy code insights</h2>
             <p>
-              Analyzed <strong>{selectedRepositoryId || 'repository'}</strong> codebase structure. 
-              Found <strong>{stats.classes} classes</strong> and <strong>{stats.functions} functions/methods</strong> across{' '}
-              <strong>{stats.totalFiles} files</strong>. 
-              {' '}Grounded graph mappings prevent hallucinated explanations during code maintenance and refactoring workflows.
+              Analyzed <strong>{selectedRepositoryId || 'repository'}</strong> and found{' '}
+              <strong>{stats.classes} classes</strong> and{' '}
+              <strong>{stats.functions} functions/methods</strong> across{' '}
+              <strong>{stats.totalFiles} files</strong>. Graph-grounded mappings keep explanations
+              tied to the code during maintenance and refactoring.
             </p>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -1,6 +1,15 @@
 import { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { FiGitMerge, FiArrowRight, FiFileText, FiAlertTriangle, FiLink, FiCode, FiPlay } from 'react-icons/fi';
+import {
+  FiGitMerge,
+  FiArrowRight,
+  FiFileText,
+  FiAlertTriangle,
+  FiLink,
+  FiCode,
+  FiPlay,
+  FiAlertCircle,
+} from 'react-icons/fi';
 import { useRepository } from '../contexts/RepositoryContext';
 import { listEntities, analyzeChangeImpact } from '../services/api';
 import './ImpactAnalysis.css';
@@ -34,10 +43,10 @@ const ImpactAnalysis = () => {
         const response = await listEntities(selectedRepositoryId);
         const items = response.items || [];
         setEntities(items);
-        
+
         // Auto-select first type if available
         if (items.length > 0) {
-          const types = [...new Set(items.map(e => e.entity_type))].sort();
+          const types = [...new Set(items.map((e) => e.entity_type))].sort();
           if (types.length > 0) {
             setSelectedType(types[0]);
           }
@@ -58,10 +67,10 @@ const ImpactAnalysis = () => {
       setTargetEntity('');
       return;
     }
-    
-    const filtered = entities.filter(e => e.entity_type === selectedType);
+
+    const filtered = entities.filter((e) => e.entity_type === selectedType);
     setFilteredEntities(filtered);
-    
+
     // Auto-select first entity of this type
     if (filtered.length > 0) {
       setTargetEntity(filtered[0].id);
@@ -86,7 +95,7 @@ const ImpactAnalysis = () => {
   const handleEntityChange = (e) => {
     const id = e.target.value;
     setTargetEntity(id);
-    const entity = filteredEntities.find(en => en.id === id);
+    const entity = filteredEntities.find((en) => en.id === id);
     if (entity) setTargetEntityName(getEntityLabel(entity));
     setAnalysisResult(null); // Clear previous results
   };
@@ -99,24 +108,32 @@ const ImpactAnalysis = () => {
 
     setLoadingAnalysis(true);
     setError(null);
-    
+
     try {
       const response = await analyzeChangeImpact(targetEntity, 3, 15, selectedRepositoryId);
       const explanation = response.explanation || '';
-      const directCallers = (response.context?.callers ?? []).map(e => ({
-        name: e.name, file: e.file_path, id: e.id,
+      const directCallers = (response.context?.callers ?? []).map((e) => ({
+        name: e.name,
+        file: e.file_path,
+        id: e.id,
       }));
-      const callees = (response.context?.callees ?? []).map(e => ({
-        name: e.name, file: e.file_path, id: e.id,
+      const callees = (response.context?.callees ?? []).map((e) => ({
+        name: e.name,
+        file: e.file_path,
+        id: e.id,
       }));
-      const related = (response.context?.related ?? []).map(e => ({
-        name: e.name, file: e.file_path, id: e.id,
+      const related = (response.context?.related ?? []).map((e) => ({
+        name: e.name,
+        file: e.file_path,
+        id: e.id,
       }));
-      const affectedFiles = [...new Set([
-        ...directCallers.map(c => c.file),
-        ...callees.map(c => c.file),
-        ...related.map(r => r.file),
-      ].filter(Boolean))];
+      const affectedFiles = [
+        ...new Set(
+          [...directCallers.map((c) => c.file), ...callees.map((c) => c.file), ...related.map((r) => r.file)].filter(
+            Boolean
+          )
+        ),
+      ];
 
       setAnalysisResult({ explanation, directCallers, callees, related, affectedFiles });
     } catch (err) {
@@ -127,26 +144,28 @@ const ImpactAnalysis = () => {
     }
   };
 
-  const cleanFilePath = (path) => path ? path.replace(/^\/projects\/[^\/]+\//, '') : path;
+  const cleanFilePath = (path) => (path ? path.replace(/^\/projects\/[^\/]+\//, '') : path);
 
   // Get unique entity types for the dropdown
-  const entityTypes = [...new Set(entities.map(e => e.entity_type))].sort();
+  const entityTypes = [...new Set(entities.map((e) => e.entity_type))].sort();
 
   const EntityRow = ({ item }) => (
     <div className="entity-row">
       <div className="entity-row-left">
-        <FiCode size={14} className="entity-row-icon" />
+        <FiCode size={13} className="entity-row-icon" />
         <span className="entity-row-name">{item.name}</span>
       </div>
-      <span className="entity-row-file">{cleanFilePath(item.file)}</span>
+      <span className="entity-row-file" title={cleanFilePath(item.file)}>
+        {cleanFilePath(item.file)}
+      </span>
     </div>
   );
 
   const SectionCard = ({ icon: Icon, title, badge, badgeClass, items, emptyMessage }) => (
-    <div className="impact-card">
+    <div className="impact-card glass">
       <div className="impact-card-header">
         <div className="impact-card-title">
-          <Icon size={18} />
+          <Icon size={17} />
           <h3>{title}</h3>
         </div>
         {badge && <span className={`impact-badge ${badgeClass}`}>{badge}</span>}
@@ -163,87 +182,119 @@ const ImpactAnalysis = () => {
 
   return (
     <div className="impact-analysis-page">
-      <div className="impact-header">
-        <h1 className="page-title">Change Impact Analysis</h1>
-        <p className="page-subtitle">Select a function or class to see what breaks if it changes</p>
-      </div>
+      <header className="page-header">
+        <div className="page-heading">
+          <span className="eyebrow">
+            <FiGitMerge size={13} />
+            Blast radius
+          </span>
+          <h1 className="page-title">Change impact analysis</h1>
+          <p className="page-subtitle">
+            Select a function or class to see what depends on it, what it depends on, and which
+            files are affected if it changes.
+          </p>
+        </div>
+        <span className="impact-repo-pill">
+          <span className="status-dot" aria-hidden="true" />
+          {selectedRepositoryId || 'No repository'}
+        </span>
+      </header>
 
-      <div className="entity-selector-bar">
+      <section className="entity-selector-bar glass" aria-label="Impact analysis filters">
         <div className="selector-group">
-          <label className="selector-label">1. Entity Type:</label>
+          <label className="selector-label" htmlFor="impact-type">
+            Entity type
+          </label>
           {loadingEntities ? (
-            <span className="selector-loading">Loading...</span>
+            <span className="selector-loading">Loading entities…</span>
           ) : (
             <select
-              className="entity-select type-select"
+              id="impact-type"
+              className="form-input entity-select type-select"
               value={selectedType}
               onChange={handleTypeChange}
               disabled={loadingEntities || entityTypes.length === 0}
             >
-              {entityTypes.length === 0 && <option value="">No entities - index repository first</option>}
-              {entityTypes.map(type => (
-                <option key={type} value={type}>{type}</option>
+              {entityTypes.length === 0 && <option value="">No entities — index repository first</option>}
+              {entityTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
               ))}
             </select>
           )}
         </div>
 
         <div className="selector-group">
-          <label className="selector-label">2. Select Entity:</label>
+          <label className="selector-label" htmlFor="impact-entity">
+            Entity
+          </label>
           <select
-            className="entity-select entity-select"
+            id="impact-entity"
+            className="form-input entity-select"
             value={targetEntity}
             onChange={handleEntityChange}
             disabled={loadingEntities || filteredEntities.length === 0 || !selectedType}
           >
-            {filteredEntities.length === 0 && selectedType && <option value="">No {selectedType} entities found</option>}
+            {filteredEntities.length === 0 && selectedType && (
+              <option value="">No {selectedType} entities found</option>
+            )}
             {filteredEntities.length === 0 && !selectedType && <option value="">Select a type first</option>}
-            {filteredEntities.map(entity => (
-              <option key={entity.id} value={entity.id}>{getEntityLabel(entity)}</option>
+            {filteredEntities.map((entity) => (
+              <option key={entity.id} value={entity.id}>
+                {getEntityLabel(entity)}
+              </option>
             ))}
           </select>
         </div>
 
-        <button 
-          className="btn-analyze"
+        <button
+          type="button"
+          className="btn btn-primary btn-analyze"
           onClick={handleAnalyze}
           disabled={!targetEntity || loadingAnalysis}
         >
           {loadingAnalysis ? (
             <>
-              <div className="spinner-small"></div>
-              Analyzing...
+              <span className="spinner" aria-hidden="true" />
+              Analyzing
             </>
           ) : (
             <>
-              <FiPlay size={16} />
-              Analyze Impact
+              <FiPlay size={15} />
+              Analyze impact
             </>
           )}
         </button>
-      </div>
+      </section>
 
-      {error && <div className="impact-error">{error}</div>}
+      {error && (
+        <div className="alert alert-error" role="alert">
+          <FiAlertCircle size={18} />
+          <span>{error}</span>
+        </div>
+      )}
 
       {loadingAnalysis && (
-        <div className="impact-loading">
-          <div className="impact-spinner" />
-          <span>Analyzing impact of <strong>{targetEntityName}</strong>...</span>
+        <div className="impact-loading glass-soft">
+          <span className="spinner spinner-dark" aria-hidden="true" />
+          <span>
+            Analyzing impact of <strong>{targetEntityName}</strong>…
+          </span>
         </div>
       )}
 
       {!loadingAnalysis && analysisResult && (
         <div className="impact-results">
-
           {/* AI Explanation */}
           {analysisResult.explanation && (
-            <div className="impact-explanation-card">
+            <div className="impact-explanation-card glass">
               <div className="impact-card-header">
                 <div className="impact-card-title">
-                  <FiGitMerge size={18} />
-                  <h3>AI Impact Summary</h3>
+                  <FiGitMerge size={17} />
+                  <h3>AI impact summary</h3>
                 </div>
-                <span className="impact-badge badge-purple">AI ANALYSIS</span>
+                <span className="impact-badge badge-purple">AI analysis</span>
               </div>
               <div className="impact-markdown">
                 <ReactMarkdown>{analysisResult.explanation}</ReactMarkdown>
@@ -253,19 +304,19 @@ const ImpactAnalysis = () => {
 
           {/* Stats row */}
           <div className="impact-stats-row">
-            <div className="impact-stat">
+            <div className="impact-stat glass">
               <span className="impact-stat-num">{analysisResult.directCallers.length}</span>
               <span className="impact-stat-label">Direct callers</span>
             </div>
-            <div className="impact-stat">
+            <div className="impact-stat glass">
               <span className="impact-stat-num">{analysisResult.callees.length}</span>
               <span className="impact-stat-label">Dependencies</span>
             </div>
-            <div className="impact-stat">
+            <div className="impact-stat glass">
               <span className="impact-stat-num">{analysisResult.related.length}</span>
               <span className="impact-stat-label">Related</span>
             </div>
-            <div className="impact-stat">
+            <div className="impact-stat glass">
               <span className="impact-stat-num">{analysisResult.affectedFiles.length}</span>
               <span className="impact-stat-label">Affected files</span>
             </div>
@@ -275,35 +326,35 @@ const ImpactAnalysis = () => {
           <div className="impact-grid">
             <SectionCard
               icon={FiArrowRight}
-              title="Direct Callers"
-              badge="DIRECT IMPACT"
+              title="Direct callers"
+              badge="Direct impact"
               badgeClass="badge-red"
               items={analysisResult.directCallers}
-              emptyMessage="No direct callers found - this entity may be a leaf node."
+              emptyMessage="No direct callers found — this entity may be a leaf node."
             />
             <SectionCard
               icon={FiLink}
-              title="Dependencies (Callees)"
-              badge="DEPENDENCIES"
+              title="Dependencies"
+              badge="Callees"
               badgeClass="badge-yellow"
               items={analysisResult.callees}
               emptyMessage="No dependencies found."
             />
             <SectionCard
               icon={FiAlertTriangle}
-              title="Related Code"
-              badge="INDIRECT IMPACT"
+              title="Related code"
+              badge="Indirect impact"
               badgeClass="badge-blue"
               items={analysisResult.related}
               emptyMessage="No related entities found."
             />
-            <div className="impact-card">
+            <div className="impact-card glass">
               <div className="impact-card-header">
                 <div className="impact-card-title">
-                  <FiFileText size={18} />
-                  <h3>Affected Files</h3>
+                  <FiFileText size={17} />
+                  <h3>Affected files</h3>
                 </div>
-                <span className="impact-badge badge-blue">FILES</span>
+                <span className="impact-badge badge-blue">Files</span>
               </div>
               <div className="impact-card-body">
                 {analysisResult.affectedFiles.length === 0 ? (
@@ -311,8 +362,10 @@ const ImpactAnalysis = () => {
                 ) : (
                   analysisResult.affectedFiles.map((file, idx) => (
                     <div key={idx} className="file-row">
-                      <FiFileText size={14} className="entity-row-icon" />
-                      <span className="file-row-path">{cleanFilePath(file)}</span>
+                      <FiFileText size={13} className="entity-row-icon" />
+                      <span className="file-row-path" title={cleanFilePath(file)}>
+                        {cleanFilePath(file)}
+                      </span>
                     </div>
                   ))
                 )}
@@ -324,8 +377,11 @@ const ImpactAnalysis = () => {
 
       {!loadingAnalysis && !loadingEntities && !analysisResult && !error && selectedRepositoryId && (
         <div className="impact-empty-state">
-          <FiGitMerge size={48} opacity={0.3} />
-          <p>Select an entity above and click "Analyze Impact" to see the results</p>
+          <span className="impact-empty-icon" aria-hidden="true">
+            <FiGitMerge size={28} />
+          </span>
+          <strong>Ready to trace the blast radius</strong>
+          <p>Select an entity above and choose “Analyze impact” to map callers, dependencies, and affected files.</p>
         </div>
       )}
     </div>

@@ -1,0 +1,26 @@
+# Credentials and local environment files
+.env
+.env.*
+
+# Repository metadata and local tooling
+.git
+.gitignore
+.dockerignore
+.aws
+.ssh
+.vscode
+.idea
+
+# Private key and certificate material
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Local dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+build/
+*.log
+!.env.example

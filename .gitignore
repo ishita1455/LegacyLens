@@ -15,6 +15,16 @@ build/
 
 # Environment
 .env
+.env.*
+!.env.example
+
+# Credentials and private key material
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.ssh/
 
 # Node / Frontend
 node_modules/
